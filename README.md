@@ -1,10 +1,12 @@
-# The Pay Gap
+# City Payroll
 
-[The Pay Gap](https://paygap.publicworks.nyc) is an independent
+[City Payroll](https://paygap.publicworks.nyc), called The Pay Gap until
+November 2026, is an independent
 [publicworks.nyc](https://publicworks.nyc) site for
 exploring what New York City pays its employees. It covers fiscal years 2014–2025.
 Titles and Agencies list every civil service title and agency, sortable by each
-measure, and open to one page each. Compare puts up to six side by side. Citywide
+measure, and open to one page each, where every measure shows its history chart
+and where it sits among the rest. Compare puts up to six side by side. Citywide
 tracks pay against New York prices and rent.
 
 ## Data sources
@@ -77,8 +79,9 @@ The pages read JSON from `docs/data/`. One file per title or agency sits in
 `docs/data/titles/` and `docs/data/agencies/`. The ranking files in
 `docs/data/rank/` hold one measure for every title or agency. They feed the sorted
 lists, Compare, and the histogram on each measure row. Compare keeps its picks in
-the browser's local storage, so they follow the reader between pages. Nothing is
-sent anywhere.
+the browser's local storage, so they follow the reader between pages. The salary
+box on a title or agency page places a typed salary against that group's published
+cut points in the browser. Nothing is sent anywhere.
 
 To preview the site, which is all of `docs/` with no build step:
 

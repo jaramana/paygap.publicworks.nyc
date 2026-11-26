@@ -1,4 +1,4 @@
-/* The Pay Gap (paygap.publicworks.nyc) / shared behavior
+/* City Payroll (paygap.publicworks.nyc) / shared behavior
    ------------------------------------------------------------------
    Formatting, data loading, the theme toggle and URL parameters.
    Every page loads this first. No dependencies. */
@@ -217,7 +217,7 @@
       head.className = 'masthead';
       head.innerHTML =
         '<div class="wrap masthead-inner">' +
-          '<a class="wordmark" href="index.html">The Pay Gap</a>' +
+          '<a class="wordmark" href="index.html">City Payroll</a>' +
           '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">' +
             '<span class="sr-only">Menu</span>' +
             '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
@@ -353,8 +353,63 @@
     }
   });
 
+  // ---- Histogram ----------------------------------------------------
+  // Every title or agency as small bars, with one value marked. Bins run
+  // from the 2nd to the 98th percentile, so one outlier does not squash the
+  // rest; values beyond fall into the end bins. The picture repeats words
+  // said nearby, so it is hidden from screen readers.
+
+  function hist(vals, mine, o) {
+    o = o || {};
+    var NS = 'http://www.w3.org/2000/svg';
+    var svgEl = function (tag, attrs) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(attrs).forEach(function (a) { n.setAttribute(a, attrs[a]); });
+      return n;
+    };
+    var t = o.log ? function (v) { return Math.log10(Math.max(1, v)); } : function (v) { return v; };
+    var sorted = vals.map(t).sort(function (a, b) { return a - b; });
+    var lo = sorted[Math.floor(sorted.length * 0.02)], hi = sorted[Math.ceil(sorted.length * 0.98) - 1];
+    if (hi <= lo) { lo = sorted[0]; hi = sorted[sorted.length - 1] || lo + 1; }
+    var BINS = o.bins || 24, W = o.width || 132, H = o.height || 28, bins = new Array(BINS).fill(0);
+    var at = function (v) { return Math.max(0, Math.min(1, (t(v) - lo) / (hi - lo || 1))); };
+    vals.forEach(function (v) { bins[Math.min(BINS - 1, Math.floor(at(v) * BINS))]++; });
+    var max = Math.max.apply(null, bins), bw = W / BINS;
+
+    var svg = svgEl('svg', { class: 'peer-strip', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H,
+                             preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+    bins.forEach(function (c, i) {
+      if (!c) return;
+      var h = Math.max(1.5, c / max * (H - 3));
+      svg.appendChild(svgEl('rect', { x: (i * bw + 0.5).toFixed(1), y: (H - h).toFixed(1),
+        width: Math.max(1, bw - 1).toFixed(1), height: h.toFixed(1) }));
+    });
+    if (mine != null && !isNaN(mine)) {
+      var x = Math.max(1.25, Math.min(W - 1.25, at(mine) * W));
+      svg.appendChild(svgEl('line', { class: 'here', x1: x, x2: x, y1: 0, y2: H,
+                                      'vector-effect': 'non-scaling-stroke' }));
+    }
+    return svg;
+  }
+
+  // Where one value sits among the rest, in words: "Higher than 75% of
+  // titles", or the end words when it is the lowest or highest.
+  function placing(vals, mine, noun, words) {
+    words = words || ['Higher', 'lowest', 'highest'];
+    var below = 0, above = 0;
+    vals.forEach(function (v) { if (v < mine) below++; else if (v > mine) above++; });
+    var tied = vals.length - below - above > 1;
+    var end = function (w) {
+      return tied ? 'Tied for ' + w : w.charAt(0).toUpperCase() + w.slice(1) + ' of ' + vals.length + ' ' + noun;
+    };
+    return !below ? end(words[1])
+      : !above ? end(words[2])
+      : words[0] + ' than ' + Math.max(1, Math.min(99, Math.round(below / vals.length * 100))) + '% of ' + noun;
+  }
+
   window.PG = {
     fmt: fmt, load: load, fail: fail, formatter: formatter,
-    param: param, setParam: setParam, el: el, page: page, basket: basket
+    param: param, setParam: setParam, el: el, page: page, basket: basket,
+    hist: hist, placing: placing
   };
 })();

@@ -1,4 +1,4 @@
-/* The Pay Gap (paygap.publicworks.nyc) / trend chart
+/* City Payroll (paygap.publicworks.nyc) / trend chart
    ------------------------------------------------------------------
    Lines over fiscal years, with optional shaded bands between two
    series. Labels sit at the line ends instead of in a legend. The chart
@@ -42,6 +42,7 @@
   /* opts: {
        lines: [{ key, label, color, dashed, end(row) }],
        bands: [{ lo, hi, fill, opacity, loLabel(row), hiLabel(row) }],
+       refs: [{ value, label }],
        yFormat, yZero, height, ariaLabel }
      `end` and the band labels return the text drawn at the right edge. */
   function trend(target, rows, o) {
@@ -51,15 +52,16 @@
     host.classList.add('chart');
 
     var W = Math.max(MIN_W, Math.min(MAX_W, host.clientWidth || MAX_W));
-    var H = o.height || 240;
+    var H = o.height || +host.dataset.height || 240;
     var m = { t: 12, r: Math.min(150, W * 0.3), b: 28, l: 48 };
     var iw = W - m.l - m.r, ih = H - m.t - m.b;
     var lines = o.lines || [], bands = o.bands || [];
     var fmt = o.yFormat || String;
 
+    var refs = o.refs || [];
     var keys = lines.map(function (s) { return s.key; });
     bands.forEach(function (b) { keys.push(b.lo, b.hi); });
-    var vals = [];
+    var vals = refs.map(function (r) { return r.value; });
     rows.forEach(function (r) { keys.forEach(function (k) { if (ok(r[k])) vals.push(r[k]); }); });
     if (!vals.length) { host.innerHTML = '<p class="muted">No data to chart.</p>'; return; }
 
@@ -103,6 +105,12 @@
       var hiText = b.hiLabel && b.hiLabel(last), loText = b.loLabel && b.loLabel(last);
       if (hiText) labels.push({ y: y(last[b.hi]) + 4, text: hiText, cls: 'nx-lab-faint' });
       if (loText) labels.push({ y: y(last[b.lo]) + 4, text: loText, cls: 'nx-lab-faint' });
+    });
+
+    // A reader's own value, as a flat dashed line across every year.
+    refs.forEach(function (r) {
+      svg.appendChild(el('line', { class: 'ref-line', x1: m.l, x2: m.l + iw, y1: y(r.value), y2: y(r.value) }));
+      labels.push({ y: y(r.value) + 4, text: r.label, cls: 'nx-lab-ref' });
     });
 
     lines.forEach(function (s) {

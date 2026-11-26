@@ -54,7 +54,7 @@
     clearNotFound();
     entity.hidden = false;
     browse.hidden = true;
-    document.title = d.title + ' · The Pay Gap';
+    document.title = d.title + ' · City Payroll';
 
     var prof   = d.profile.filter(function (r) { return !r.suppressed; });
     var latest = prof[prof.length - 1];
@@ -121,25 +121,35 @@
     }
 
     // ---- What does it pay? -----------------------------------------
+    // A reader can type a salary to see where it falls. It is placed by
+    // the published cut points only, and nothing leaves the page.
+    var mine = null, payChart = null;
+    var drawPay = function (host) {
+      var narrow = host.clientWidth < 480;
+      payChart = host;
+      PGNext.trend(host, prof, {
+        refs: mine ? [{ value: mine, label: 'Yours ' + k(mine) }] : [],
+        bands: [
+          { lo: 'p10', hi: 'p90', opacity: 0.1,
+            // A label that repeats the typical figure is dropped.
+            hiLabel: function (r) {
+              return k(r.p90) === k(r.median_salary) ? '' : (narrow ? '' : 'Top 10% ') + k(r.p90) + '+';
+            },
+            loLabel: function (r) { return (narrow ? 'under ' : 'Bottom 10% under ') + k(r.p10); } },
+          { lo: 'p25', hi: 'p75', opacity: 0.2 }
+        ],
+        lines: [{ key: 'median_salary', label: 'Typical', color: 'var(--series-1)' }],
+        yFormat: k, ariaLabel: 'Pay range over time for ' + d.title
+      });
+    };
     measure('pay', {
       big: k(latest.median_salary),
       note: 'Typical pay in ' + fy + '. Half earn more, half less.',
-      draw: function (host) {
-        var narrow = host.clientWidth < 480;
-        PGNext.trend(host, prof, {
-          bands: [
-            { lo: 'p10', hi: 'p90', opacity: 0.1,
-              // A label that repeats the typical figure is dropped.
-              hiLabel: function (r) {
-                return k(r.p90) === k(r.median_salary) ? '' : (narrow ? '' : 'Top 10% ') + k(r.p90) + '+';
-              },
-              loLabel: function (r) { return (narrow ? 'under ' : 'Bottom 10% under ') + k(r.p10); } },
-            { lo: 'p25', hi: 'p75', opacity: 0.2 }
-          ],
-          lines: [{ key: 'median_salary', label: 'Typical', color: 'var(--series-1)' }],
-          yFormat: k, ariaLabel: 'Pay range over time for ' + d.title
-        });
-      },
+      extra: salaryCheck(latest, isAgency, function (v) {
+        mine = v;
+        if (payChart) drawPay(payChart);
+      }),
+      draw: drawPay,
       // Many titles pay on a scale that tops out, so cuts can coincide.
       cap: k(latest.p25) === k(latest.p75)
         ? 'The middle half all earn about ' + k(latest.median_salary) + '.'
@@ -332,61 +342,98 @@
     // just used off screen and cost them their bearings.
   }
 
+  // ---- Salary check -------------------------------------------------
+  // "Where would this salary sit?" One box, no button. The answer uses the
+  // title's own cut points (bottom 10%, quarter, typical, top quarter, top
+  // 10%), so it never claims more precision than the data has.
+
+  function salaryCheck(r, isAgency, onChange) {
+    var el = PG.el, k = PGMeasures.k;
+    var where = isAgency ? 'at this agency' : 'in this title';
+    var id = 'salary-check-' + Date.now();
+    var input = el('input', { type: 'text', id: id, inputmode: 'numeric', autocomplete: 'off',
+                              placeholder: 'e.g. 85,000', class: 'salary-input' });
+    var out = el('p', { class: 'salary-out', 'aria-live': 'polite' });
+    var box = el('div', { class: 'salary-check' }, [
+      el('label', { for: id, text: 'Check a salary' }), input, out
+    ]);
+    var parse = function (t) {
+      t = String(t).toLowerCase().replace(/[$,\s]/g, '');
+      var m = t.match(/^(\d+(?:\.\d+)?)(k?)$/);
+      if (!m) return null;
+      var v = parseFloat(m[1]) * (m[2] ? 1000 : 1);
+      return v >= 1000 && v <= 2000000 ? v : null;
+    };
+    var say = function (v) {
+      var mid = r.median_salary;
+      if (Math.abs(v - mid) / mid < 0.015) return 'About typical pay ' + where + '.';
+      if (v >= r.p90) return 'In the top 10% ' + where + '.';
+      if (v >= r.p75) return 'In the top quarter ' + where + '.';
+      if (v > mid) return 'Above typical pay ' + where + ', in the middle half.';
+      if (v >= r.p25) return 'Below typical pay ' + where + ', in the middle half.';
+      if (v >= r.p10) return 'In the bottom quarter ' + where + '.';
+      return 'In the bottom 10% ' + where + '.';
+    };
+    input.addEventListener('input', function () {
+      var v = parse(input.value);
+      out.textContent = v ? k(v) + ': ' + say(v) + ' Typical is ' + k(r.median_salary) + '.' : '';
+      onChange(v);
+    });
+    return box;
+  }
+
   // ---- Measures ----------------------------------------------------
-  // One line per measure, with a small histogram of every title or agency.
-  // A row opens to its history chart.
+  // One row per measure, all open at once. The figure, its sentence and
+  // where it sits among the rest read on the left; the history chart sits
+  // beside them, so nothing needs a click.
+
+  var drawn = [];
 
   function fillRows(specs) {
     var ul = document.getElementById('e-rows');
     ul.innerHTML = '';
     ul.hidden = false;
+    drawn = [];
     specs.forEach(function (s) { ul.appendChild(measureRow(s)); });
+    drawn.forEach(function (d) { d.s.draw(d.chart); });
   }
 
-  var rowCount = 0;
+  // Charts draw at the width of their box, so they redraw when it changes.
+  var lastW = window.innerWidth, resizeT = null;
+  window.addEventListener('resize', function () {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      drawn.forEach(function (d) { d.s.draw(d.chart); });
+    }, 150);
+  });
 
   function measureRow(s) {
-    var el = PG.el, id = 'mrow-' + (++rowCount);
-    var li = el('li', { class: 'mrow' + (s.absent ? ' is-absent' : '') });
-    var head = s.draw
-      ? el('button', { type: 'button', class: 'mrow-btn', 'aria-expanded': 'false', 'aria-controls': id })
-      : el('div', { class: 'mrow-btn' });
-    var peer = el('span', { class: 'mrow-peer' });
-    head.appendChild(el('span', { class: 'mrow-label', text: s.q }));
-    head.appendChild(el('span', { class: 'mrow-note', text: s.note }));
-    head.appendChild(el('span', { class: 'mrow-value', html: s.big }));
-    head.appendChild(peer);
-    if (s.draw) head.appendChild(el('span', { class: 'mrow-chev', 'aria-hidden': 'true' }));
-    li.appendChild(head);
+    var el = PG.el;
+    var li = el('li', { class: 'mrow' + (s.absent ? ' is-absent' : '') + (s.draw ? '' : ' no-chart') });
+    var text = el('div', { class: 'mrow-text' });
+    var peer = el('div', { class: 'mrow-peer' });
+    text.appendChild(el('h2', { class: 'mrow-label', text: s.q }));
+    text.appendChild(el('p', { class: 'mrow-value', html: s.big }));
+    text.appendChild(el('p', { class: 'mrow-note', text: s.note }));
+    text.appendChild(peer);
+    li.appendChild(text);
     if (!s.absent && s.rank) peerStrip(peer, s);
+    if (s.extra) text.appendChild(s.extra);
     if (!s.draw) return li;
 
-    var panel = el('div', { class: 'mrow-panel', id: id, hidden: '' });
-    var chart = el('div', { class: 'chart' });
-    var fig = el('figure', {}, [chart]);
+    var chart = el('div', { class: 'chart', 'data-height': '190' });
+    var fig = el('figure', { class: 'mrow-chart' }, [chart]);
     if (s.cap) fig.appendChild(el('figcaption', { html: s.cap }));
-    panel.appendChild(fig);
-    li.appendChild(panel);
-    var drawn = false;
-    head.addEventListener('click', function () {
-      var open = head.getAttribute('aria-expanded') !== 'true';
-      head.setAttribute('aria-expanded', String(open));
-      panel.hidden = !open;
-      if (open && !drawn) { drawn = true; s.draw(chart); }
-    });
+    li.appendChild(fig);
+    drawn.push({ s: s, chart: chart });
     return li;
   }
 
   // Every title or agency as a small histogram, with this one marked, and
-  // the same placing said in words beneath it. The picture repeats the
-  // words, so it is hidden from screen readers.
+  // the same placing said in words beneath it.
   function peerStrip(slot, s) {
-    var NS = 'http://www.w3.org/2000/svg';
-    var svgEl = function (tag, attrs) {
-      var n = document.createElementNS(NS, tag);
-      Object.keys(attrs).forEach(function (a) { n.setAttribute(a, attrs[a]); });
-      return n;
-    };
     var slug = here.slug, scope = here.scope;
     PG.load(s.rank.file).then(function (rows) {
       if (here.slug !== slug) return;
@@ -398,42 +445,9 @@
         if (r.slug === slug) mine = v;
       });
       if (mine === null || vals.length < 5) return;
-
-      // Bins run from the 2nd to the 98th percentile, so one outlier does
-      // not squash the rest. Values beyond fall into the end bins.
-      var t = s.rank.log ? function (v) { return Math.log10(Math.max(1, v)); } : function (v) { return v; };
-      var sorted = vals.map(t).sort(function (a, b) { return a - b; });
-      var lo = sorted[Math.floor(sorted.length * 0.02)], hi = sorted[Math.ceil(sorted.length * 0.98) - 1];
-      if (hi <= lo) { lo = sorted[0]; hi = sorted[sorted.length - 1] || lo + 1; }
-      var BINS = 24, W = 132, H = 28, bins = new Array(BINS).fill(0);
-      var at = function (v) { return Math.max(0, Math.min(1, (t(v) - lo) / (hi - lo || 1))); };
-      vals.forEach(function (v) { bins[Math.min(BINS - 1, Math.floor(at(v) * BINS))]++; });
-      var max = Math.max.apply(null, bins), bw = W / BINS;
-
-      var svg = svgEl('svg', { class: 'peer-strip', viewBox: '0 0 ' + W + ' ' + H, width: W, height: H,
-                               'aria-hidden': 'true', focusable: 'false' });
-      bins.forEach(function (c, i) {
-        if (!c) return;
-        var h = Math.max(1.5, c / max * (H - 3));
-        svg.appendChild(svgEl('rect', { x: (i * bw + 0.5).toFixed(1), y: (H - h).toFixed(1),
-          width: Math.max(1, bw - 1).toFixed(1), height: h.toFixed(1) }));
-      });
-      var x = Math.max(1.25, Math.min(W - 1.25, at(mine) * W));
-      svg.appendChild(svgEl('line', { class: 'here', x1: x, x2: x, y1: 0, y2: H }));
-
-      var below = 0, above = 0;
-      vals.forEach(function (v) { if (v < mine) below++; else if (v > mine) above++; });
-      var words = s.words || ['Higher', 'lowest', 'highest'];
       var noun = scope === 'agency' ? 'agencies' : 'titles';
-      var tied = vals.length - below - above > 1;
-      var end = function (w) {
-        return tied ? 'Tied for ' + w : w.charAt(0).toUpperCase() + w.slice(1) + ' of ' + vals.length + ' ' + noun;
-      };
-      var text = !below ? end(words[1])
-        : !above ? end(words[2])
-        : words[0] + ' than ' + Math.max(1, Math.min(99, Math.round(below / vals.length * 100))) + '% of ' + noun;
-      slot.appendChild(svg);
-      slot.appendChild(PG.el('span', { class: 'mrow-rank', text: text }));
+      slot.appendChild(PG.hist(vals, mine, { log: s.rank.log }));
+      slot.appendChild(PG.el('span', { class: 'mrow-rank', text: PG.placing(vals, mine, noun, s.words) }));
     }).catch(function () {});
   }
 

@@ -14,6 +14,68 @@
 .chart .nx-lab       { font-size: 12px; font-weight: 600; fill: var(--ink-soft); }
 .chart .nx-lab-faint { font-size: 12px; fill: var(--ink-faint); }
 
+/* ---- Home: photo hero ----------------------------------------------- */
+/* As in Schools Finder: a photo of a city workplace runs full width under
+   the masthead, and the search card rides up over its foot. With the hero
+   off, the card sits flat on the page as before. */
+
+.home-hero { --hero-h: clamp(9.5rem, 24vh, 12rem); position: relative; }
+.hero-photo { position: relative; margin: 0; max-width: none; overflow: hidden; height: var(--hero-h); background: #d9d3c7; }
+.hero-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero-credit { margin: .6rem 0 0; max-width: none; text-align: right; font-size: .72rem; color: var(--ink-faint); }
+.hero-credit a { color: inherit; }
+.hero-card {
+  position: relative; z-index: 2; margin-top: -3.5rem;
+  background: var(--paper-raised); border-radius: 3px; padding: 1.4rem 1.25rem 1.5rem;
+  box-shadow: 0 1px 2px rgba(20, 30, 60, .06), 0 18px 40px -18px rgba(20, 30, 60, .35);
+}
+.hero-card .console-h1 { margin-top: 0; }
+.hero-card .search-shell { max-width: none; }
+
+@media (min-width: 48rem) {
+  .home-hero { --hero-h: clamp(16rem, 52vh, 30rem); }
+  .hero-photo::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 5rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, .35), transparent); pointer-events: none;
+  }
+  .hero-credit {
+    position: absolute; z-index: 1; top: calc(var(--hero-h) - 1.6rem); right: 1rem; margin: 0;
+    color: rgba(255, 255, 255, .94); text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+  }
+  .credit-label { display: none; }
+  .hero-card { max-width: 42rem; margin-top: -8.5rem; padding: 2rem 2rem 2.1rem; }
+}
+
+.hero-off .hero-photo, .hero-off .hero-credit { display: none; }
+.hero-off .hero-card {
+  margin-top: 0; max-width: none; background: none; box-shadow: none;
+  padding: clamp(2rem, 5vw, 3.5rem) 0 1.5rem;
+}
+
+/* ---- Home: pay against prices --------------------------------------- */
+/* Three cards, each a short race: typical salary growth against New York
+   price growth over the same years. Bars share one scale across cards. */
+
+.races[hidden], .bigs[hidden] { display: none; }
+.races { list-style: none; margin: 1.5rem 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2.5rem; }
+.race { display: block; color: var(--ink); text-decoration: none; }
+.race:hover .big-label, .race:focus-visible .big-label { text-decoration: underline; }
+.race-row { display: grid; grid-template-columns: 4.2rem auto; grid-template-areas: "name num" "bar bar";
+  column-gap: .5rem; align-items: baseline; margin-top: .9rem; }
+.race-name { grid-area: name; font-size: .82rem; font-weight: 700; color: var(--ink-soft); }
+.race-num { grid-area: num; font-size: clamp(1.9rem, 3.6vw, 2.4rem); font-weight: 800; letter-spacing: -.02em;
+  line-height: 1; font-variant-numeric: tabular-nums; }
+.race-bar { grid-area: bar; display: block; height: 10px; margin-top: .35rem; background: var(--paper-sunken); }
+.race-bar > span { display: block; height: 100%; }
+.race-row.is-pay .race-num { color: var(--blue); }
+.race-row.is-pay .race-bar > span { background: var(--blue); }
+.race-row.is-prices .race-num { color: var(--ink-faint); }
+.race-row.is-prices .race-bar > span { background: var(--ink-faint); opacity: .55; }
+.race-says { display: block; margin-top: .8rem; font-size: 1rem; font-weight: 600; color: var(--ink); }
+.race-says::before { content: ""; display: inline-block; width: .55rem; height: .55rem; margin-right: .45rem;
+  background: var(--sun); vertical-align: .05em; }
+
 /* Home: big numbers. Each one is a link to the page that produced it. */
 .bigs { list-style: none; margin: 1.75rem 0 0; padding: 0; --band: var(--sun); }
 .big-item { display: block; color: var(--ink); text-decoration: none; }
@@ -207,9 +269,8 @@ a.basket-name:hover { background: var(--accent-soft); color: var(--blue); }
 
 .cmp-v { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
 .cmp .period { display: block; font-size: .76rem; font-weight: 400; color: var(--ink-faint); margin-top: .1rem; }
-.cmp-bar { display: block; height: 6px; margin-top: .45rem; background: var(--paper-sunken); }
-.cmp-bar > span { display: block; height: 100%; background: var(--series-1); }
-.cmp-bar.neg > span { background: var(--orange); }
+.cmp-hist { display: block; margin-top: .45rem; }
+.cmp-hist .peer-strip { width: 100%; max-width: 9rem; }
 .cmp-range { position: relative; display: block; height: 10px; margin-top: .45rem; background: var(--paper-sunken); }
 .cmp-range .band { position: absolute; top: 0; bottom: 0; background: var(--series-1); opacity: .35; }
 .cmp-range .mid { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--blue); }
@@ -234,57 +295,52 @@ a.basket-name:hover { background: var(--accent-soft); color: var(--blue); }
 }
 
 /* ---- Measure rows on a title or agency page ------------------------ */
-/* One line per measure. The name and its sentence read left; the figure
-   and the histogram sit at fixed positions, so the eye runs down two
-   straight edges. A row opens to its history chart. */
+/* One row per measure, all open. The figure, its sentence and its place
+   among the rest read on the left; the history chart sits on the right.
+   Under 52rem the chart drops below the text. */
 
-.mlist { list-style: none; padding: 0; margin: 2rem 0 0; max-width: 46rem; border-bottom: 1px solid var(--rule); }
-.mrow { border-top: 1px solid var(--rule); }
-.mrow-btn {
-  all: unset; box-sizing: border-box;
-  display: grid; grid-template-columns: minmax(0, 1fr) auto 8.25rem 1rem;
-  grid-template-areas: "label value peer chev" "note value peer chev";
-  column-gap: 1.5rem; row-gap: .2rem; align-items: center;
-  width: calc(100% + 1.2rem); margin: 0 -.6rem; padding: 1rem .6rem;
+.mlist { list-style: none; padding: 0; margin: 2rem 0 0; max-width: 62rem; border-bottom: 1px solid var(--rule); }
+.mrow {
+  display: grid; grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr);
+  column-gap: 2.5rem; align-items: start;
+  border-top: 1px solid var(--rule); padding: 1.4rem 0 1.5rem;
 }
-button.mrow-btn { cursor: pointer; }
-button.mrow-btn:hover { background: var(--paper-sunken); }
-.mrow-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.mrow.no-chart { padding: 1rem 0; }
+.mrow-text { min-width: 0; }
 .mrow-label {
-  grid-area: label; align-self: end;
-  font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--blue);
+  margin: 0; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--blue);
 }
-.mrow-note { grid-area: note; align-self: start; font-size: .9rem; line-height: 1.4; color: var(--ink-soft); }
 .mrow-value {
-  grid-area: value; justify-self: end; text-align: right;
-  font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1;
-  color: var(--blue); font-variant-numeric: tabular-nums; white-space: nowrap;
+  margin: .3rem 0 0; font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1;
+  color: var(--blue); font-variant-numeric: tabular-nums;
 }
 .mrow.is-absent .mrow-value { font-size: 1rem; font-weight: 600; color: var(--ink-faint); }
-.mrow-peer { grid-area: peer; display: flex; flex-direction: column; align-items: flex-end; gap: .2rem; min-height: 28px; }
-.mrow-rank { font-size: .72rem; line-height: 1.3; color: var(--ink-faint); text-align: right; }
-.mrow-chev {
-  grid-area: chev; justify-self: end; margin-right: .12rem; width: .5rem; height: .5rem;
-  border-right: 2px solid var(--ink-faint); border-bottom: 2px solid var(--ink-faint);
-  transform: translateY(-25%) rotate(45deg); transition: transform .15s ease;
+.mrow-note { margin: .45rem 0 0; font-size: .9rem; line-height: 1.45; color: var(--ink-soft); }
+.mrow-peer { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; margin-top: .9rem; }
+.mrow-peer:empty { display: none; }
+.mrow-rank { font-size: .76rem; line-height: 1.3; color: var(--ink-faint); }
+.mrow-chart { margin: 0; min-width: 0; }
+.mrow-chart figcaption { margin-top: .4rem; font-size: .84rem; color: var(--ink-soft); }
+
+.salary-check { margin-top: 1.1rem; }
+.salary-check label { display: block; font-size: .78rem; font-weight: 700; color: var(--ink-soft); margin-bottom: .3rem; }
+.salary-input {
+  width: 10rem; padding: .45rem .6rem; font: inherit; font-size: .92rem; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--rule-strong); border-radius: 2px; background: var(--paper); color: var(--ink);
 }
-.mrow-btn[aria-expanded="true"] .mrow-chev { transform: translateY(25%) rotate(-135deg); }
-.mrow-panel { padding: .25rem 0 1.75rem; }
-.mrow-panel figure { margin: 0; }
-.mrow-panel figcaption { margin-top: .6rem; }
+.salary-input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.salary-out { margin: .4rem 0 0; font-size: .84rem; line-height: 1.4; color: var(--ink); }
+.salary-out:empty { display: none; }
+.chart .ref-line { stroke: var(--orange); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart .nx-lab-ref { font-size: 12px; font-weight: 700; fill: var(--orange); }
 
 .peer-strip { display: block; overflow: visible; }
 .peer-strip rect { fill: var(--ink-faint); fill-opacity: .35; }
 .peer-strip .here { stroke: var(--orange); stroke-width: 2.5; }
 
-@media (max-width: 40rem) {
-  .mrow-btn {
-    grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem;
-    grid-template-areas: "label value" "note note" "peer peer";
-  }
-  .mrow-peer { flex-direction: row; align-items: center; justify-content: flex-start; gap: .6rem; margin-top: .35rem; }
-  .mrow-rank { text-align: left; }
-  .mrow-chev { display: none; }
+@media (max-width: 52rem) {
+  .mrow { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+  .mrow-peer { flex-direction: row; align-items: center; gap: .6rem; }
 }
 @media (forced-colors: active) {
   .peer-strip rect { fill: GrayText; fill-opacity: 1; }

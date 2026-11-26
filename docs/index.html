@@ -5,41 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>The Pay Gap</title>
+<title>City Payroll</title>
 <meta name="description" content="A lookup tool for the New York City payroll. Search any civil service title or agency for pay, overtime, tenure and how it has tracked inflation and rent since 2014.">
 <link rel="canonical" href="https://paygap.publicworks.nyc/">
-<meta property="og:title" content="The Pay Gap">
+<meta property="og:title" content="City Payroll">
 <meta property="og:description" content="A lookup tool for the New York City payroll. Search any civil service title or agency for pay, overtime, tenure and how it has tracked inflation and rent since 2014.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="css/site.css?v=20261125m">
-<link rel="stylesheet" href="css/next.css?v=20261125m">
+<link rel="stylesheet" href="css/site.css?v=20261126a">
+<link rel="stylesheet" href="css/next.css?v=20261126a">
 <script>try{var t=localStorage.getItem('paygap-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="js/site.js?v=20261125m" defer></script>
-<script src="js/search.js?v=20261125m" defer></script>
-<script src="js/measures.js?v=20261125m" defer></script>
-<script src="js/home.js?v=20261125m" defer></script>
-<script src="_preview/home-switch.js?v=20261125m" defer></script>
+<script src="js/site.js?v=20261126a" defer></script>
+<script src="js/search.js?v=20261126a" defer></script>
+<script src="js/measures.js?v=20261126a" defer></script>
+<script src="js/home.js?v=20261126a" defer></script>
+<script src="_preview/home-switch.js?v=20261126a" defer></script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <header data-chrome="masthead"></header>
 
 <main id="main">
-  <section class="wrap console">
-    <h1 class="console-h1">Search New York City payroll by title or agency</h1>
-    <p class="console-sub">
-      See pay, overtime and tenure by title or agency, alongside changes in
-      New York prices and rent.
-    </p>
+  <section class="home-hero">
+    <figure class="hero-photo">
+      <img id="hero-img" alt="" sizes="100vw"
+        src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+    </figure>
 
-    <div class="search-shell" id="home-search"></div>
+    <div class="wrap">
+      <div class="hero-card">
+        <h1 class="console-h1">Search New York City payroll by title or agency</h1>
+        <p class="console-sub">
+          See pay, overtime and tenure by title or agency, alongside changes in
+          New York prices and rent.
+        </p>
+        <div class="search-shell" id="home-search"></div>
+      </div>
+      <p class="hero-credit" id="hero-credit"></p>
+    </div>
+    <!-- Picks one of three photos of city workplaces on each visit, avoiding
+         the last one shown, and writes its credit. The images are linked
+         from Wikimedia Commons for review only; publishing needs local
+         copies in img/hero/, as Schools Finder has. -->
+    <script>
+    (function () {
+      var C = 'https://commons.wikimedia.org/wiki/File:';
+      var T = 'https://upload.wikimedia.org/wikipedia/commons/thumb/';
+      var photos = [
+        { id: 'municipal', pos: '50% 40%', place: 'Manhattan Municipal Building',
+          src: T + 'f/f5/Manhattan_Municipal_Building_005.jpg/1920px-Manhattan_Municipal_Building_005.jpg',
+          author: 'Kidfly182', page: C + 'Manhattan_Municipal_Building_005.jpg',
+          license: 'CC BY 4.0', deed: 'https://creativecommons.org/licenses/by/4.0/' },
+        { id: 'dsny', pos: '50% 50%', place: 'Department of Sanitation garage, Manhattan',
+          src: T + '0/0f/Hudson_River_Park_td_%282018-06-09%29_32_-_DSNY_Manhattan_Garage.jpg/1920px-Hudson_River_Park_td_%282018-06-09%29_32_-_DSNY_Manhattan_Garage.jpg',
+          author: 'Tdorante10', page: C + 'Hudson_River_Park_td_(2018-06-09)_32_-_DSNY_Manhattan_Garage.jpg',
+          license: 'CC BY-SA 4.0', deed: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+        { id: 'precinct52', pos: '50% 45%', place: '52nd Precinct station house, the Bronx',
+          src: T + 'f/f4/NYPD_Bx_52nd_Police_Precinct_Station_House_and_Stable_IMG_4882_HLG.jpg/1920px-NYPD_Bx_52nd_Police_Precinct_Station_House_and_Stable_IMG_4882_HLG.jpg',
+          author: 'Hugo L. González', page: C + 'NYPD_Bx_52nd_Police_Precinct_Station_House_and_Stable_IMG_4882_HLG.jpg',
+          license: 'CC BY-SA 4.0', deed: 'https://creativecommons.org/licenses/by-sa/4.0/' }
+      ];
+      var last = null;
+      try { last = localStorage.getItem('paygap-hero'); } catch (e) {}
+      var pool = photos.filter(function (p) { return p.id !== last; });
+      var p = pool[Math.floor(Math.random() * pool.length)];
+      try { localStorage.setItem('paygap-hero', p.id); } catch (e) {}
+
+      var img = document.getElementById('hero-img');
+      img.src = p.src;
+      img.style.objectPosition = p.pos;
+      document.getElementById('hero-credit').innerHTML =
+        '<span class="credit-label">Photo: </span>' + p.place + ' · ' +
+        '<a href="' + p.page + '">' + p.author + '</a>, ' +
+        '<a href="' + p.deed + '">' + p.license + '</a>';
+    })();
+    </script>
   </section>
 
   <section class="wrap bigs-wrap">
-    <h2 class="section-label">What the payroll shows</h2>
-    <p class="hint" id="bigs-sub"></p>
-    <ul class="bigs bigs--three" id="bigs3"></ul>
-    <ul class="bigs bigs--stack" id="bigs" hidden></ul>
+    <h2 class="section-label" id="race-h">Pay against prices</h2>
+    <p class="hint" id="race-sub"></p>
+    <ul class="races" id="race"></ul>
+    <ul class="bigs bigs--three" id="bigs3" hidden></ul>
   </section>
 </main>
 

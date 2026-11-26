@@ -1,4 +1,4 @@
-/* The Pay Gap (paygap.publicworks.nyc) / charts
+/* City Payroll (paygap.publicworks.nyc) / charts
    ------------------------------------------------------------------
    Four chart types, hand-rolled as inline SVG:
 

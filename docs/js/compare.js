@@ -3,9 +3,10 @@
    One sheet. A column per slot and every measure down the side, in
    labeled groups. Empty slots stay on the sheet as hollow columns, so it
    never changes shape. Every figure comes from the ranking files, the same
-   numbers the Titles and Agencies lists sort by. Within a row, each figure
-   gets a bar scaled to the largest in that row, and the pay range row puts
-   every pick on one shared scale.
+   numbers the Titles and Agencies lists sort by. Each figure sits on a
+   small histogram of every title or agency, the same one the title and
+   agency pages show, so a pick is placed against all of them. The pay
+   range row puts every pick on one scale that spans all of them too.
 
    State lives in the URL (compare.html?titles=a,b or ?agencies=a,b) and
    in the comparison basket the title and agency pages share. */
@@ -49,12 +50,14 @@
       { label: 'Overtime', sub: 'share of all pay', file: 'overtime', key: 'ot_share_of_pay',
         fmt: function (v) { return f.pct(v, 0); } },
       { label: 'Experience', sub: '10+ years over new hires', file: 'compression', key: 'experience_premium',
+        words: ['Bigger raise', 'smallest raise', 'biggest raise'],
         fmt: function (v, r) {
           return signedK(v) + '<span class="period">' + k(r.median_new) + ' → ' + k(r.median_vet) + '</span>';
         } }
     ] },
     { label: 'Staff', rows: [
       { label: 'Tenure', sub: 'typical years at the agency', file: 'tenure', key: 'median_tenure',
+        words: ['Longer', 'shortest', 'longest'],
         fmt: function (v) { return v.toFixed(1) + ' yrs'; } },
       { label: 'Turnover', sub: 'records marked as departures', file: 'churn', key: 'separation_rate',
         agencyOnly: true, fmt: function (v) { return f.pct(v, 0); } }
@@ -129,10 +132,6 @@
 
   // ---- Sheet --------------------------------------------------------
 
-  var bar = function (v, max) {
-    var w = max ? Math.max(2, Math.abs(v) / max * 100) : 0;
-    return '<span class="cmp-bar' + (v < 0 ? ' neg' : '') + '"><span style="width:' + w.toFixed(1) + '%"></span></span>';
-  };
   var NR = '<td class="nr">Not reported</td>';
 
   function draw() {
@@ -171,7 +170,16 @@
           var recs = slots.map(function (slug) { return slug ? T[row.file][slug] || null : undefined; });
           var cells;
           if (row.range) {
-            var lo = Infinity, hi = -Infinity;
+            // One scale for every title or agency, trimmed at the 2nd and
+            // 98th percentiles so one outlier does not squash the rest.
+            var p10s = [], p90s = [];
+            Object.keys(T.pay).forEach(function (s) {
+              var r = T.pay[s];
+              if (r.p10 != null) p10s.push(r.p10);
+              if (r.p90 != null) p90s.push(r.p90);
+            });
+            p10s.sort(function (a, b) { return a - b; }); p90s.sort(function (a, b) { return a - b; });
+            var lo = p10s[Math.floor(p10s.length * 0.02)], hi = p90s[Math.ceil(p90s.length * 0.98) - 1];
             recs.forEach(function (r) { if (r) { lo = Math.min(lo, r.p10); hi = Math.max(hi, r.p90); } });
             var at = function (v) { return ((v - lo) / (hi - lo || 1) * 100).toFixed(1) + '%'; };
             cells = recs.map(function (r, i) {
@@ -183,16 +191,23 @@
                 '<span class="mid" style="left:' + at(r.median_salary) + '"></span></span></td>';
             });
           } else {
-            var max = 0;
-            recs.forEach(function (r) {
-              var v = r && r[row.key];
-              if (v != null && !isNaN(v)) max = Math.max(max, Math.abs(v));
+            var all = [];
+            Object.keys(T[row.file]).forEach(function (s) {
+              var v = T[row.file][s][row.key];
+              if (v != null && !isNaN(v)) all.push(v);
             });
+            var noun = scope === 'agency' ? 'agencies' : 'titles';
             cells = recs.map(function (r, i) {
               if (r === undefined) return '<td class="hollow"></td>';
               var v = r && r[row.key];
               if (v == null || isNaN(v)) return NR;
-              return '<td class="' + isNew(slots[i]) + '"><span class="cmp-v">' + row.fmt(v, r) + '</span>' + bar(v, max) + '</td>';
+              var place = all.length >= 5 ? PG.placing(all, v, noun, row.words) : '';
+              var strip = place
+                ? '<span class="cmp-hist" title="' + place + '">' +
+                  PG.hist(all, v, { width: 120, height: 22, bins: 20 }).outerHTML +
+                  '<span class="sr-only">' + place + '</span></span>'
+                : '';
+              return '<td class="' + isNew(slots[i]) + '"><span class="cmp-v">' + row.fmt(v, r) + '</span>' + strip + '</td>';
             });
           }
           return '<tr><th scope="row" class="spec-label">' + row.label +
