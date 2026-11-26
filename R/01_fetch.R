@@ -112,14 +112,19 @@ fetch_bls_series <- function(series_ids, start_year, end_year) {
 
 fetch_bls <- function(overwrite = FALSE) {
   dest <- file.path(PATH_RAW, "bls_series.csv")
-  if (file.exists(dest) && !overwrite) {
+
+  # Reach one year before the study period so a fiscal year that starts in
+  # July of the prior calendar year still has all twelve months, and back to
+  # the first Civil List year.
+  start <- min(min(HISTORIC_YEARS), min(YEARS) - 1L)
+
+  if (file.exists(dest) && !overwrite &&
+      min(utils::read.csv(dest)$year) <= start) {
     message("BLS: cached")
     return(dest)
   }
   message("BLS: downloading CPI and rent...")
-  # Reach one year before the study period so a fiscal year that starts in
-  # July of the prior calendar year still has all twelve months.
-  d <- fetch_bls_series(c(CPI_SERIES, RENT_SERIES), min(YEARS) - 1L, max(YEARS))
+  d <- fetch_bls_series(c(CPI_SERIES, RENT_SERIES), start, max(YEARS))
   utils::write.csv(d, dest, row.names = FALSE)
   message(sprintf("BLS: %d observations", nrow(d)))
   dest

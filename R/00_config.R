@@ -27,6 +27,11 @@ YEARS     <- 2014:2025  # fiscal years available in the Citywide Payroll table
 BASE_YEAR <- 2025       # every dollar figure is expressed in this year's money
 INDEX_YEAR <- 2014      # index charts are set to 100 in this year
 
+# Calendar years from the DCAS Civil List PDFs (historic/). Each year's rate
+# is the latest one paid that year, so it sits at December 31 and is
+# deflated by that calendar year's average CPI.
+HISTORIC_YEARS <- 2003:2013
+
 
 # ---- Publication thresholds -------------------------------------------
 # Small groups produce meaningless statistics. A three-person agency will

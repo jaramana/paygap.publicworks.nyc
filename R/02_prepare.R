@@ -80,6 +80,33 @@ prepare_prices <- function() {
     arrange(fiscal_year)
 }
 
+# One row per Civil List calendar year, in the same BASE_YEAR dollars as the
+# fiscal-year prices.
+prepare_calendar_prices <- function(prices) {
+  bls <- utils::read.csv(file.path(PATH_RAW, "bls_series.csv"), stringsAsFactors = FALSE)
+
+  cy <- bls %>%
+    filter(year %in% HISTORIC_YEARS) %>%
+    group_by(series_id, calendar_year = year) %>%
+    summarise(value = mean(value), months = n(), .groups = "drop")
+
+  short <- cy %>% filter(months < 12)
+  if (nrow(short) > 0) {
+    stop("Incomplete calendar years in BLS data: ",
+         paste(unique(short$calendar_year), collapse = ", "))
+  }
+
+  base_cpi <- prices$cpi[prices$fiscal_year == BASE_YEAR]
+
+  cy %>%
+    select(-months) %>%
+    mutate(series = ifelse(series_id == CPI_SERIES, "cpi", "rent")) %>%
+    select(-series_id) %>%
+    pivot_wider(names_from = series, values_from = value) %>%
+    mutate(deflator = base_cpi / cpi) %>%
+    arrange(calendar_year)
+}
+
 
 # ---- Names -------------------------------------------------------------
 
@@ -212,6 +239,7 @@ prepare_payroll <- function(prices, names_ref) {
 prepare_all <- function() {
   message("Preparing prices...")
   prices <- prepare_prices()
+  calendar_prices <- prepare_calendar_prices(prices)
 
   message("Preparing names...")
   names_ref <- prepare_names()
@@ -225,5 +253,6 @@ prepare_all <- function() {
                   length(unique(payroll$agency))))
   message(sprintf("  name matched: %.1f%%", 100 * mean(payroll$gender_known)))
 
-  list(payroll = payroll, prices = prices, names_ref = names_ref)
+  list(payroll = payroll, prices = prices, calendar_prices = calendar_prices,
+       names_ref = names_ref)
 }
