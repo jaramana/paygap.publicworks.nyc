@@ -1,0 +1,31 @@
+pay_class,pay_basis,per_day_from,rows_cy2003_2014,main_agencies,evidence
+A,per Annum,,1229733,"Police, HRA, Education and most mayoral agencies","All but 3 rates $17k+; 98% of CY2014 rates match a per Annum payroll rate; 55% of CY2014 rows match a payroll title, almost all per Annum"
+D,per Annum,,706126,"Police, Fire, Correction",All rates $13k+; 100% of CY2014 rates match per Annum; uniformed titles
+F,per Annum,,78408,Sanitation,All rates $26k+; every CY2014 row matches a per Annum payroll title
+B,per Annum,,25204,CUNY,All rates $12k+; 100% of CY2014 rates match per Annum; codes not in the City titles catalog
+J,per Annum,,2,"Info Technology, Comptroller","Two rows in CY2007, both $64k+"
+G,Prorated Annual,,14816,Education,School lunch aides and cooks; 80% of CY2014 rows match a Prorated Annual payroll title
+I,Prorated Annual,,15918,"City Council, Housing Authority, Education",Rates $1.2k to $150k; 64% of CY2014 rates match Prorated Annual; part-year and part-time annual rates
+X,per Hour,,280182,"Citywide Administrative Services, Police, CUNY","99% of rates under $100 (2,291 rows at $100+); monitors, crossing guards, student aides; 98% of CY2014 rates match per Hour"
+U,per Hour,,93907,Parks,All but 7 rates under $100; seasonal Parks staff; 84% of CY2014 rows match a per Hour payroll title
+W,per Hour,,45586,"Health, Parks, Transportation",All but 2 rates under $100; 97% of CY2014 rates match per Hour; part-time staff in annual titles such as Clerical Associate
+O,per Hour,,9215,"Health, HRA, Taxi and Limousine",All but 1 rate under $100; 98% of CY2014 rates match per Hour; part-time staff in annual titles
+V,per Hour,,15626,Sanitation,City Seasonal Aide (DOS only) at $9 to $12; CY2005 onward
+L,per Hour,,2971,Parks,"All but 1 rate under $100; park workers, playground associates, rangers"
+K,per Day,,93567,"Housing Authority, Transportation, Sanitation",All but 1 rate from $100 to $470; skilled trades; 93% of CY2014 rows match a per Day payroll title
+E,per Day,,17229,"Environmental Protection, Sanitation","All but 1 rate under $1,000; sewage treatment workers, electricians, oilers; 86% of CY2014 rows match a per Day payroll title"
+R,per Day,,7,Environmental Protection,"Seven sewage treatment worker rows at $187, CY2003 to CY2009"
+M,per Hour,100,72275,CUNY,Adjuncts and college assistants; 81% under $100; codes not in the City titles catalog; the payroll itself labels CUNY rates under $100 as both per Hour and per Day
+N,per Hour,100,43229,CUNY,96% under $100; as M
+P,per Hour,100,8931,CUNY,73% under $100; as M
+S,unknown,,2087,"Education, Police","Mixed: annual rates at Education, hourly and daily rates elsewhere; about 170 rows a year; excluded from salaried figures"
+01,per Annum,,137538,Transit Authority,Out of scope (not on the City payroll); all rates $23k+
+02,per Annum,,9292,Transit Authority,Out of scope; all rates $11k+
+03,per Annum,,204815,Transit Authority,Out of scope; all rates $31k+
+04,per Annum,,256245,Transit Authority,Out of scope; all rates $17k+
+0,per Annum,,72,Transit Authority,Out of scope; CY2012 to CY2014
+00,per Annum,,12,Transit Authority,Out of scope; CY2003 to CY2009
+BW,per Annum,,21976,Triborough Bridge and Tunnel Authority,"Out of scope; rates $572 to $235k, nearly all $1k+"
+WK,unknown,,5188,Triborough Bridge and Tunnel Authority,"Out of scope; one rate per year ($1,981.03 then $2,228.55) through CY2012, then hourly rates ($12.86, $15) from CY2013"
+C,per Annum,,619,Off-Track Betting,Out of scope; CY2003 to CY2009
+,per Annum,,1925,Off-Track Betting,Out of scope; no pay class printed; CY2003 to CY2009
