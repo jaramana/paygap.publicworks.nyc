@@ -46,12 +46,6 @@
   .hero-card { max-width: 42rem; margin-top: -8.5rem; padding: 2rem 2rem 2.1rem; }
 }
 
-.hero-off .hero-photo, .hero-off .hero-credit { display: none; }
-.hero-off .hero-card {
-  margin-top: 0; max-width: none; background: none; box-shadow: none;
-  padding: clamp(2rem, 5vw, 3.5rem) 0 1.5rem;
-}
-
 /* ---- Home: pay against prices --------------------------------------- */
 /* Three cards, each a short race: typical salary growth against New York
    price growth over the same years. Bars share one scale across cards. */

@@ -29,8 +29,7 @@
 
   Promise.all([
     PG.load('citywide.json'),
-    PG.load('rank/real-change-title.json'),
-    PG.load('rank/overtime-title.json')
+    PG.load('rank/real-change-title.json')
   ]).then(function (r) {
     var cw = r[0], meta = cw.meta, h = cw.headline;
     var prices = h.cpi_growth;
@@ -77,29 +76,5 @@
       'Typical base salary, before overtime, against New York prices. City payroll data starts in fiscal year ' +
       from + '. The two titles had the biggest gain and the biggest drop among titles with ' +
       f.num(LARGE_N) + ' or more people.';
-
-    // The cards as they were before 26 November, for side-by-side review.
-    var otBig = top(r[2].filter(function (x) { return x.n >= LARGE_N; }), 'ot_share_of_pay', 'desc');
-    var since = 'FY' + from;
-    var BEFORE = [
-      { label: 'Citywide', href: 'citywide.html', value: '+' + f.pct(h.wage_growth, 0),
-        says: 'typical city pay since ' + since + '. New York rent rose ' + f.pct(h.rent_growth, 0) + '.' },
-      otBig && { label: otBig.name, href: PG.page('title', otBig.slug), value: f.pct(otBig.ot_share_of_pay, 0),
-        says: 'of pay to ' + f.num(otBig.n) + ' people in this title was overtime, the most of any large title.' },
-      loss && { label: loss.name, href: PG.page('title', loss.slug),
-        value: signed(loss.real_change),
-        says: 'buying power since ' + since + ' for ' + f.num(loss.n) + ' people, the steepest drop of any large title.' }
-    ].filter(Boolean);
-    var old = document.getElementById('bigs3');
-    if (old) BEFORE.forEach(function (it) {
-      var li = document.createElement('li');
-      li.innerHTML =
-        '<a class="big-item" href="' + it.href + '">' +
-          '<span class="big-label">' + it.label + '</span>' +
-          '<span class="big-value"><span>' + it.value + '</span></span>' +
-          '<span class="big-says">' + it.says + '</span>' +
-        '</a>';
-      old.appendChild(li);
-    });
   }).catch(function (e) { PG.fail(document.getElementById('race'), e); });
 })();
