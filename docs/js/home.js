@@ -1,126 +1,104 @@
-/* Landing page: the search box, plus a few results worth opening.
+/* Landing page: the search box, then a few big numbers worth opening.
 
-   The cards are findings, but each one links into the view that produced it,
-   so the site shows its working rather than asking to be believed. Values,
-   names and slugs are all resolved from the data at runtime; nothing here is
-   typed in, so a rename upstream cannot leave a stale claim on the page. */
+   Each number links to the page that produced it. Values, names and slugs
+   come from the data at runtime, so a rename upstream cannot leave a stale
+   claim on the page. Title rankings count only groups of MIN_N or more
+   people, and pay changes count only titles reported since the first year,
+   so every "since" means the same year. */
 
 (function () {
   'use strict';
-  var f = PG.fmt;
+  var f = PG.fmt, M = PGMeasures;
+  var MIN_N = 100, LARGE_N = 1000;
 
   PGSearch.mount('#home-search', { autofocus: true, scope: PG.param('scope') || 'title' });
 
-  var EXAMPLES = [
-    { tag: 'title', entity: function (d) { return d.specialOfficerName; },
-      value: function (d) { return d.specialOfficer; },
-      note: 'change in real pay since 2014, after New York inflation',
-      href: function (d) { return d.specialOfficerHref; } },
-
-    { tag: 'agency', entity: function (d) { return d.sanitationName; },
-      value: function (d) { return d.sanitationOt; },
-      note: 'of everything the agency was paid came from overtime',
-      href: function (d) { return d.sanitationHref; } },
-
-    { tag: 'title', entity: function (d) { return d.topOtName; },
-      value: function (d) { return d.topOt; },
-      note: 'of pay from overtime, the highest share of any title',
-      href: function (d) { return d.topOtHref; } },
-
-    { tag: 'across titles', entity: 'Salary compression',
-      value: function (d) { return d.inverted; },
-      note: 'titles where a new hire out-earns a ten-year colleague',
-      href: 'compare.html?metric=compression&scope=title&min=30' },
-
-    { tag: 'citywide', entity: 'Hourly workers',
-      value: function (d) { return d.crossingGuard; },
-      note: function (d) { return 'an hour for a ' + d.crossingGuardName +
-        ', a group left out of most payroll summaries'; },
-      href: 'citywide.html#hourly' }
-  ];
+  var top = function (rows, key, dir) {
+    return rows.filter(function (r) {
+      var v = r[key];
+      return v !== null && v !== undefined && !isNaN(v);
+    }).sort(function (a, b) { return dir === 'asc' ? a[key] - b[key] : b[key] - a[key]; })[0];
+  };
+  var big = function (n) { return n >= 0 ? '+' : '−'; };
 
   Promise.all([
     PG.load('citywide.json'),
-    PG.load('rank/compression-title.json'),
-    PG.load('rank/overtime-title.json'),
     PG.load('rank/real-change-title.json'),
-    PG.load('rank/overtime-agency.json'),
-    PG.load('hourly-titles.json'),
-    PG.load('metrics.json')
+    PG.load('rank/overtime-title.json'),
+    PG.load('rank/compression-title.json'),
+    PG.load('rank/churn-agency.json')
   ]).then(function (r) {
-    var cw = r[0], comp = r[1], ot = r[2], real = r[3], otAg = r[4],
-        hourly = r[5], metrics = r[6];
+    var cw = r[0], meta = cw.meta, h = cw.headline;
+    var sized = function (rows) { return rows.filter(function (x) { return x.n >= MIN_N; }); };
+    var since = 'FY' + meta.index_year, now = 'FY' + meta.latest_year;
 
-    function find(rows, slug) {
-      return rows.filter(function (x) { return x.slug === slug; })[0];
+    var real  = sized(r[1]).filter(function (x) { return x.first_year === meta.index_year; });
+    var gain  = top(real, 'real_change', 'desc');
+    var loss  = top(real, 'real_change', 'asc');
+    var ot    = top(sized(r[2]), 'ot_share_of_pay', 'desc');
+    var exp   = top(sized(r[3]), 'experience_premium', 'desc');
+    var churn = top(r[4].filter(function (x) { return x.active + x.ceased >= MIN_N; }),
+                    'separation_rate', 'desc');
+
+    var ITEMS = [
+      { label: 'Citywide', href: 'citywide.html',
+        value: M.k(h.median_salary),
+        says: 'is typical pay for a salaried city worker in ' + now + '.' },
+      gain && { label: gain.name, href: PG.page('title', gain.slug),
+        value: big(gain.real_change) + f.pct(Math.abs(gain.real_change), 0),
+        says: 'more buying power than in ' + since + ', after New York inflation. No title gained more.' },
+      loss && { label: loss.name, href: PG.page('title', loss.slug),
+        value: big(loss.real_change) + f.pct(Math.abs(loss.real_change), 0),
+        says: 'less buying power than in ' + since + '. No title lost more.' },
+      ot && { label: ot.name, href: PG.page('title', ot.slug),
+        value: '$' + Math.round(ot.ot_share_of_pay * 100) + ' of $100',
+        says: 'paid to this title in ' + now + ' was overtime, the most of any title.' },
+      exp && { label: exp.name, href: PG.page('title', exp.slug),
+        value: '+' + M.k(exp.experience_premium),
+        says: 'a year more for staff with 10+ years than for new hires. No title has a wider gap.' },
+      churn && { label: churn.name, href: PG.page('agency', churn.slug),
+        value: Math.round(churn.separation_rate * 100) + ' of 100',
+        says: 'records at this agency were marked as departures in ' + now + ', the highest of any agency.' }
+    ].filter(Boolean);
+
+    // Three numbers about many people: the whole payroll, then the largest
+    // titles, where a figure describes thousands of workers.
+    var large  = function (rows) { return rows.filter(function (x) { return x.n >= LARGE_N; }); };
+    var otBig  = top(large(r[2]), 'ot_share_of_pay', 'desc');
+    var lossBig = top(large(r[1]).filter(function (x) { return x.first_year === meta.index_year; }),
+                      'real_change', 'asc');
+    var THREE = [
+      { label: 'Citywide', href: 'citywide.html',
+        value: '+' + f.pct(h.wage_growth, 0),
+        says: 'typical city pay since ' + since + '. New York rent rose ' + f.pct(h.rent_growth, 0) + '.' },
+      otBig && { label: otBig.name, href: PG.page('title', otBig.slug),
+        value: f.pct(otBig.ot_share_of_pay, 0),
+        says: 'of pay to ' + f.num(otBig.n) + ' people in this title was overtime, the most of any large title.' },
+      lossBig && { label: lossBig.name, href: PG.page('title', lossBig.slug),
+        value: big(lossBig.real_change) + f.pct(Math.abs(lossBig.real_change), 0),
+        says: 'buying power since ' + since + ' for ' + f.num(lossBig.n) + ' people, the steepest drop of any large title.' }
+    ].filter(Boolean);
+
+    function fill(id, items) {
+      var ul = document.getElementById(id);
+      items.forEach(function (it) {
+        var li = document.createElement('li');
+        li.innerHTML =
+          '<a class="big-item" href="' + it.href + '">' +
+            '<span class="big-label">' + it.label + '</span>' +
+            '<span class="big-value"><span>' + it.value + '</span></span>' +
+            '<span class="big-says">' + it.says + '</span>' +
+          '</a>';
+        ul.appendChild(li);
+      });
     }
-    // Ranking files are not pre-sorted, so take extremes explicitly.
-    function maxBy(rows, key) {
-      return rows.reduce(function (best, x) {
-        var v = x[key];
-        if (v === null || v === undefined || isNaN(v)) return best;
-        return (!best || v > best[key]) ? x : best;
-      }, null);
-    }
-    function href(scope, row, fallback) {
-      return row ? 'lookup.html?' + scope + '=' + encodeURIComponent(row.slug) : fallback;
-    }
-
-    var so    = find(real, 'special-officer');
-    var sanit = otAg.filter(function (x) { return /SANITATION/.test(x.name); })[0];
-    var topOt = maxBy(ot, 'ot_share_of_pay');
-    var cg    = hourly.filter(function (x) { return /CROSSING GUARD/.test(x.title); })[0];
-    var dec   = cw.decomposition[cw.decomposition.length - 1];
-
-    var vals = {
-      specialOfficer: so ? f.delta(so.real_change) : '—',
-      specialOfficerName: so ? so.name : 'SPECIAL OFFICER',
-      specialOfficerHref: href('title', so, 'compare.html?metric=real-change&scope=title'),
-
-      sanitationOt: sanit ? f.pct(sanit.ot_share_of_pay) : '—',
-      sanitationName: sanit ? sanit.name : 'DEPARTMENT OF SANITATION',
-      sanitationHref: href('agency', sanit, 'compare.html?metric=overtime&scope=agency'),
-
-      topOt: topOt ? f.pct(topOt.ot_share_of_pay) : '—',
-      topOtName: topOt ? topOt.name : '—',
-      topOtHref: href('title', topOt, 'compare.html?metric=overtime&scope=title'),
-
-      inverted: comp.filter(function (x) { return x.compression_ratio >= 1; }).length,
-      betweenShare: f.pct(dec.between_share, 0),
-
-      crossingGuard: cg ? f.rate(cg.median_rate) : '—',
-      crossingGuardName: cg ? cg.title.toLowerCase() : 'school crossing guard'
-    };
-
-    var resolve = function (v) { return typeof v === 'function' ? v(vals) : v; };
-
-    var ul = document.getElementById('examples');
-    EXAMPLES.forEach(function (e) {
-      var a = document.createElement('a');
-      a.href = resolve(e.href);
-      a.className = 'result-card';
-      a.innerHTML =
-        '<span class="tag">' + resolve(e.tag) + '</span>' +
-        '<span class="entity">' + resolve(e.entity) + '</span>' +
-        '<span class="value">' + resolve(e.value) + '</span>' +
-        '<span class="meaning">' + resolve(e.note) + '</span>';
-      var li = document.createElement('li');
-      li.appendChild(a);
-      ul.appendChild(li);
-    });
-
-    // Driven by the same manifest the Compare page uses, so a measure added
-    // in R appears here without touching this file.
-    var ml = document.getElementById('metric-links');
-    metrics.forEach(function (m) {
-      var a = document.createElement('a');
-      a.href = 'compare.html?metric=' + m.id + '&scope=' + m.scopes[0];
-      a.className = 'result-card small';
-      a.innerHTML = '<span class="entity">' + m.label + '</span>' +
-                    '<span class="meaning">' + m.blurb + '</span>';
-      var li = document.createElement('li');
-      li.appendChild(a);
-      ml.appendChild(li);
-    });
-  }).catch(function (e) { PG.fail(document.getElementById('examples'), e); });
+    fill('bigs', ITEMS);
+    fill('bigs3', THREE);
+    document.getElementById('bigs').dataset.sub =
+      'Titles and agencies with ' + MIN_N + ' or more people. Open one to see the working.';
+    document.getElementById('bigs3').dataset.sub =
+      'Large titles have ' + f.num(LARGE_N) + ' or more people. Open one to see the working.';
+    var sub = document.getElementById('bigs-sub');
+    sub.textContent = document.querySelector('.bigs:not([hidden])').dataset.sub;
+  }).catch(function (e) { PG.fail(document.getElementById('bigs'), e); });
 })();

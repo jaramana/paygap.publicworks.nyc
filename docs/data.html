@@ -11,11 +11,11 @@
 <meta property="og:title" content="Data · The Pay Gap">
 <meta property="og:description" content="Download the files behind The Pay Gap and see how they are made.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=20261125m">
 <script>try{var t=localStorage.getItem('paygap-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="js/site.js" defer></script>
-<script src="js/table.js" defer></script>
-<script src="js/data.js" defer></script>
+<script src="js/site.js?v=20261125m" defer></script>
+<script src="js/table.js?v=20261125m" defer></script>
+<script src="js/data.js?v=20261125m" defer></script>
 <style>
   /* .wrap.prose holds its children to the reading measure. A table is not
      prose and needs the full column. */
@@ -48,9 +48,9 @@
         <h3>Real wages by title</h3>
         <p>Nominal and inflation-adjusted pay, with prices and rent alongside.</p>
       </a>
-      <a class="download" href="downloads/gender_gap_by_title.csv" download>
-        <h3>Gender gap by title</h3>
-        <p>Estimated pay by sex proxy, with the gap in percent and dollars.</p>
+      <a class="download" href="downloads/overtime_by_title.csv" download>
+        <h3>Overtime by title</h3>
+        <p>Overtime as a share of total pay, median hours, and the share of people working any.</p>
       </a>
     </div>
 
@@ -88,26 +88,15 @@
     <div id="source-table"></div>
 
     <h2 id="process">Process</h2>
-    <p>Each update runs seven steps.</p>
+    <p>Each update runs six steps.</p>
     <ol class="process">
       <li>
         <h3>Collect</h3>
         <p>
           The pipeline downloads the City's payroll and the New York area price
           and rent series from the Bureau of Labor Statistics. It also reads
-          Zillow's rent index and the Social Security Administration's baby name
-          records. The site collects no new data. Every statistic is calculated
+          Zillow's rent index. The site collects no new data. Every statistic is calculated
           from these published records.
-        </p>
-      </li>
-      <li>
-        <h3>Match</h3>
-        <p>
-          The payroll does not record gender, so the site estimates it from first
-          names. Each name is compared with Social Security birth records from
-          1880 and given a weight, the share of that name that is male or
-          female. A name with fewer than 25 birth records is not used, because
-          too few records give false certainty.
         </p>
       </li>
       <li>
@@ -146,9 +135,9 @@
         <p>
           Salary distributions are not symmetrical. A few high salaries pull the
           mean above the pay of a typical employee, so the site shows the median
-          first and also gives the mean. Above 30 people, you set the minimum
-          group size on the <a href="compare.html">compare</a> page. The right
-          minimum differs for each question.
+          first and also gives the mean. Groups of fewer than 30 people are
+          not reported. The home page's highlights count only groups of 100
+          or more.
         </p>
       </li>
       <li>
@@ -161,14 +150,6 @@
 
     <h2 id="limits">Limits</h2>
     <ul>
-      <li>The name proxy estimates the sex in a birth record. It cannot identify
-        a transgender or non-binary person, and it is not reliable for one
-        person.</li>
-      <li>About one employee in ten has no usable name match. The match covers
-        about 89 percent of the workforce, and that share falls each year.</li>
-      <li>The payroll does not record race or ethnicity. The uncommon first
-        names comparison does not establish anyone’s birthplace, ethnicity or
-        national origin.</li>
       <li>Tenure is the time at the current agency, not total public service. An
         employee who moved between agencies looks more recent than they are, so
         the compression and tenure figures run low.</li>

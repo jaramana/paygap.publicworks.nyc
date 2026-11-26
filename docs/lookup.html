@@ -4,110 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Look up · The Pay Gap</title>
-<meta name="description" content="Look up any City of New York civil service title or agency: pay range, overtime, tenure, compression and real-terms change since 2014.">
-<meta property="og:title" content="Look up · The Pay Gap">
-<meta property="og:description" content="Look up any City of New York civil service title or agency: pay range, overtime, tenure, compression and real-terms change since 2014.">
-<meta property="og:type" content="website">
-<link rel="stylesheet" href="css/site.css">
-<script>try{var t=localStorage.getItem('paygap-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="js/site.js" defer></script>
-<script src="js/charts.js" defer></script>
-<script src="js/table.js" defer></script>
-<script src="js/search.js" defer></script>
-<script src="js/lookup.js" defer></script>
+<meta name="robots" content="noindex">
+<!-- Look up split into Titles and Agencies. This stub keeps old links
+     working, query string included. -->
+<noscript><meta http-equiv="refresh" content="0; url=titles.html"></noscript>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var agency = q.has('agency') || q.get('scope') === 'agency';
+    q.delete('scope');
+    var s = q.toString();
+    location.replace((agency ? 'agencies.html' : 'titles.html') + (s ? '?' + s : '') + location.hash);
+  })();
+</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header data-chrome="masthead"></header>
-
-<main id="main">
-<noscript>
-  <div class="wrap"><div class="note-box"><p>
-    <strong>This page needs JavaScript.</strong> It draws each figure from the
-    published data in the browser. The <a href="data.html">Data page</a> has
-    every source and the full download.
-  </p></div></div>
-</noscript>
-  <section class="wrap console">
-    <div class="search-shell" id="lookup-search"></div>
-    <p class="statusline mono" data-status></p>
-  </section>
-
-  <section class="wrap" id="entity" hidden>
-    <div class="entity-head">
-      <p class="kind mono" id="e-kind"></p>
-      <h1 id="e-name">Title</h1>
-      <p class="mono statusline" id="e-sub"></p>
-    </div>
-
-    <dl class="stats" id="e-stats"></dl>
-
-    <h2 class="section-label">Pay range over time</h2>
-    <figure>
-      <div id="e-range" class="chart"></div>
-      <figcaption id="e-range-cap"></figcaption>
-    </figure>
-
-    <h2 class="section-label">Against prices and rent</h2>
-    <figure>
-      <div id="e-index" class="chart"></div>
-      <figcaption id="e-index-cap"></figcaption>
-    </figure>
-
-    <div id="e-ot-block">
-      <h2 class="section-label">Overtime</h2>
-      <figure>
-        <div id="e-ot" class="chart"></div>
-        <figcaption id="e-ot-cap"></figcaption>
-      </figure>
-    </div>
-
-    <div id="e-comp-block">
-      <h2 class="section-label">New hires against veterans</h2>
-      <figure>
-        <div id="e-comp" class="chart"></div>
-        <figcaption id="e-comp-cap"></figcaption>
-      </figure>
-    </div>
-
-    <div id="e-tenure-block">
-      <h2 class="section-label">Tenure</h2>
-      <figure>
-        <div id="e-tenure" class="chart"></div>
-        <figcaption id="e-tenure-cap"></figcaption>
-      </figure>
-    </div>
-
-    <div id="e-head-block">
-      <h2 class="section-label">Headcount</h2>
-      <figure>
-        <div id="e-head" class="chart"></div>
-        <figcaption id="e-head-cap"></figcaption>
-      </figure>
-    </div>
-
-    <h2 class="section-label" id="e-break-label">Breakdown</h2>
-    <div id="e-breakdown"></div>
-
-    <div class="note-box">
-      <p>
-        <strong>Base salary is not take-home.</strong> These are annual base
-        rates as recorded by the City. They exclude overtime, differentials and
-        other pay, and they are before tax, pension and health contributions.
-        Where overtime is a meaningful share, the overtime panel shows it.
-        See <a href="data.html">Data</a>.
-      </p>
-    </div>
-  </section>
-
-  <section class="wrap" id="browse">
-    <h1 class="section-label">All titles</h1>
-    <div id="browse-table"></div>
-  </section>
-</main>
-
-<footer data-chrome="footer"></footer>
+<p>Look up is now <a href="titles.html">Titles</a> and <a href="agencies.html">Agencies</a>.</p>
 </body>
 </html>

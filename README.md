@@ -13,25 +13,15 @@ with views by agency and job title.
 | [BLS New York area CPI-U](https://www.bls.gov/cpi/), `CUURS12ASA0` | Inflation-adjusted pay |
 | [BLS New York area rent index](https://www.bls.gov/cpi/), `CUURS12ASEHA` | Rent growth |
 | [Zillow Observed Rent Index](https://www.zillow.com/research/data/) | Rent in dollars for the New York metro area |
-| [Social Security Administration baby names](https://www.ssa.gov/oact/babynames/limits.html) | First-name comparisons |
 
 ## Method and limits
 
 In FY2025, the median base salary was $91,938. Nominal pay rose 37.8% from FY2014,
-while New York area inflation rose 31.5% and rent rose 38.8%. The estimated gender
-gap was 3.5%: about 0.7 percentage points within titles and 2.9 points from the
-distribution of employees across titles. These comparisons use fiscal-year
-averages; FY2025 runs from July 2024 through June 2025.
+while New York area inflation rose 31.5% and rent rose 38.8%. These comparisons
+use fiscal-year averages; FY2025 runs from July 2024 through June 2025.
 
 - Groups with fewer than 30 employees have their statistics suppressed. The
   downloads retain those rows with a `suppressed` flag.
-- The estimated gender comparison uses the male and female shares of SSA birth
-  registrations for each first name. The payroll has no gender field. The method
-  cannot establish an employee's sex recorded at birth or gender identity.
-  Sufficiently matched names cover about 89% of employees.
-- The "uncommon names" comparison separates names with fewer than 25 US birth
-  registrations from other names. Its FY2025 pay gap is 9.1%. It does not
-  establish anyone's birthplace, ethnicity or national origin.
 - Hourly pay excludes rates below $5 and above $500, which include bookkeeping
   artifacts. Agency tenure is not total public-service tenure. `CEASED` records a
   departure, not its cause.
@@ -94,5 +84,5 @@ development.
 ## License and reuse
 
 Code is [BSD 3-Clause licensed](LICENSE). Compiled data can be reused with
-attribution; the City, BLS, Zillow and SSA data retain their own terms. Carry the
+attribution; the City, BLS and Zillow data retain their own terms. Carry the
 fiscal year when republishing a figure.

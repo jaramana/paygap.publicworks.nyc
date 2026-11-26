@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Agencies · The Pay Gap</title>
+<meta name="description" content="Search any City of New York agency for pay, overtime, tenure, turnover and how pay has tracked New York prices and rent since 2014.">
+<meta property="og:title" content="Agencies · The Pay Gap">
+<meta property="og:description" content="Search any City of New York agency for pay, overtime, tenure, turnover and how pay has tracked New York prices and rent since 2014.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="css/site.css?v=20261125m">
+<link rel="stylesheet" href="css/next.css?v=20261125m">
+<script>try{var t=localStorage.getItem('paygap-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script src="js/site.js?v=20261125m" defer></script>
+<script src="js/charts.js?v=20261125m" defer></script>
+<script src="js/charts-next.js?v=20261125m" defer></script>
+<script src="js/measures.js?v=20261125m" defer></script>
+<script src="js/table.js?v=20261125m" defer></script>
+<script src="js/search.js?v=20261125m" defer></script>
+<script src="js/lookup.js?v=20261125m" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header data-chrome="masthead"></header>
+
+<main id="main" data-scope="agency">
+<noscript>
+  <div class="wrap"><div class="note-box"><p>
+    <strong>This page needs JavaScript.</strong> It draws each figure from the
+    published data in the browser. The <a href="data.html">Data page</a> has
+    every source and the full download.
+  </p></div></div>
+</noscript>
+  <section class="wrap console">
+    <div class="search-shell" id="lookup-search"></div>
+  </section>
+
+  <section class="wrap" id="entity" hidden>
+    <div class="entity-head">
+      <a class="back-link" href="agencies.html">← All agencies</a>
+      <p class="kind mono" id="e-kind"></p>
+      <h1 id="e-name">Title</h1>
+      <p class="mono statusline" id="e-sub" hidden></p>
+      <dl class="facts" id="e-facts"></dl>
+      <div class="basket-bar" id="e-compare"></div>
+    </div>
+
+    <ul class="mlist" id="e-rows" hidden></ul>
+    <p class="source-line" id="e-rows-src"><span class="source-tag">Sources</span><a href="https://data.cityofnewyork.us/d/k397-673e">Citywide Payroll Data</a>, NYC Open Data k397-673e; <a href="https://www.bls.gov/cpi/">Consumer Price Index</a> for New York area prices and rent, Bureau of Labor Statistics</p>
+
+    <section class="nx-sec" id="s-break">
+      <h2 class="nx-q" id="e-break-label">Agencies</h2>
+      <div id="e-breakdown"></div>
+      <p class="source-line"><span class="source-tag">Source</span><a href="https://data.cityofnewyork.us/d/k397-673e">Citywide Payroll Data</a>, NYC Open Data k397-673e</p>
+    </section>
+
+    <section class="nx-sec">
+      <h2 class="nx-q">Limits</h2>
+      <ul class="cite-list">
+        <li>Pay is base salary before tax, pension and health deductions.</li>
+        <li>“Typical” is the median: half earn more, half less.</li>
+        <li>Overtime is a share of all pay, so a long shift counts for more
+          than a short one. It can’t tell volunteered from mandated.</li>
+        <li>Records marked ceased mix quits, retirements, layoffs and seasonal
+          endings.</li>
+        <li>Tenure counts years at the current agency only. Staff who
+          transferred in look newer than they are.</li>
+      </ul>
+      <p class="cite-more">Every source and limit is on <a href="data.html">Data</a>.</p>
+    </section>
+  </section>
+
+  <section class="wrap" id="browse">
+    <h1 class="section-label" id="browse-h">All agencies</h1>
+    <p class="hint" id="browse-key"></p>
+    <div id="browse-table"></div>
+  </section>
+</main>
+
+<footer data-chrome="footer"></footer>
+</body>
+</html>

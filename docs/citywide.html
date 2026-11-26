@@ -6,17 +6,17 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Citywide · The Pay Gap</title>
-<meta name="description" content="City of New York payroll totals: pay against inflation and rent, the gender gap decomposed, hourly workers, and headcount since 2014.">
+<meta name="description" content="City of New York payroll totals: pay against inflation and rent, hourly workers, and headcount since 2014.">
 <link rel="canonical" href="https://paygap.publicworks.nyc/citywide.html">
 <meta property="og:title" content="Citywide · The Pay Gap">
-<meta property="og:description" content="City of New York payroll totals: pay against inflation and rent, the gender gap decomposed, hourly workers, and headcount since 2014.">
+<meta property="og:description" content="City of New York payroll totals: pay against inflation and rent, hourly workers, and headcount since 2014.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=20261125m">
 <script>try{var t=localStorage.getItem('paygap-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="js/site.js" defer></script>
-<script src="js/charts.js" defer></script>
-<script src="js/table.js" defer></script>
-<script src="js/citywide.js" defer></script>
+<script src="js/site.js?v=20261125m" defer></script>
+<script src="js/charts.js?v=20261125m" defer></script>
+<script src="js/table.js?v=20261125m" defer></script>
+<script src="js/citywide.js?v=20261125m" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,8 +33,8 @@
   <section class="wrap console">
     <h1 class="console-h1">Citywide</h1>
     <p class="console-sub">
-      The whole payroll at once. Use <a href="lookup.html">Look up</a> for a
-      single title or agency, or <a href="compare.html">Compare</a> to rank them.
+      The whole payroll at once. Open <a href="titles.html">Titles</a> or
+      <a href="agencies.html">Agencies</a> for one, or <a href="compare.html">Compare</a> to set a few side by side.
     </p>
     <p class="statusline mono" data-status></p>
   </section>
@@ -52,7 +52,7 @@
         salary across everyone employed that year. When the City hires many
         people into lower-paid titles the median falls even if no individual
         salary was cut, and the reverse when hiring is concentrated at the top.
-        For an actual job over time, <a href="lookup.html">look up the title</a>.
+        For an actual job over time, <a href="titles.html">look up the title</a>.
       </p>
     </div>
     <figure>
@@ -69,56 +69,6 @@
         has not moved recently.
       </p>
     </div>
-  </section>
-
-  <section class="wrap">
-    <h2 class="section-label" id="gender">Gender gap</h2>
-    <div class="note-box caution">
-      <p>
-        <strong>How gender is inferred.</strong> The payroll does not record it.
-        These figures come from matching first names against Social Security
-        birth registrations and weighting each person by how often that name was
-        registered male or female. It estimates sex recorded at birth, cannot see
-        non-binary people, and misses about one employee in ten. It is an
-        estimate of a population pattern and says nothing about any individual.
-      </p>
-    </div>
-    <dl class="stats" id="g-stats"></dl>
-    <figure>
-      <div id="g-decomp" class="chart"></div>
-      <figcaption id="g-decomp-cap"></figcaption>
-    </figure>
-    <div class="note-box">
-      <p>
-        <strong>Why the split matters.</strong> A gap that sits mostly inside
-        job titles points at pay audits within classifications. A gap that sits
-        mostly between titles points somewhere else: who gets hired into which
-        jobs, which promotion paths exist, and whether historically
-        female-dominated titles are paid comparably to male-dominated ones doing
-        work of similar skill.
-      </p>
-    </div>
-    <figure>
-      <div id="g-trend" class="chart"></div>
-      <figcaption id="g-trend-cap"></figcaption>
-    </figure>
-  </section>
-
-  <section class="wrap">
-    <h2 class="section-label" id="names">Uncommon first names gap</h2>
-    <div class="note-box caution">
-      <p>
-        <strong>What this measures.</strong> Employees whose first name has at
-        least 25 Social Security birth registrations since 1880 against those
-        whose name has fewer. The grouping does not establish anyone’s
-        birthplace, ethnicity or national origin, and it is not a natural
-        category.
-      </p>
-    </div>
-    <figure>
-      <div id="n-chart" class="chart"></div>
-      <figcaption id="n-cap"></figcaption>
-    </figure>
   </section>
 
   <section class="wrap">
@@ -152,6 +102,19 @@
       <div id="w-head" class="chart"></div>
       <figcaption id="w-head-cap"></figcaption>
     </figure>
+  </section>
+
+  <section class="wrap">
+    <h2 class="section-label" id="cite">Limits</h2>
+    <ul class="cite-list">
+      <li>Pay is base salary before tax, pension and health deductions, so
+        take-home is lower.</li>
+      <li>The rising state minimum wage drives much of the change in hourly
+        rates.</li>
+      <li>Hourly headcount rises in election years because poll workers join
+        the payroll.</li>
+    </ul>
+    <p class="cite-more">Every limit is on <a href="data.html">Data</a>.</p>
   </section>
 </main>
 

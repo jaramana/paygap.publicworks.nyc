@@ -16,6 +16,10 @@
   'use strict';
 
   var NS = 'http://www.w3.org/2000/svg';
+
+  // Drawing size in SVG units. WIDTH matches the figure cap in site.css
+  // (42.5rem), so labels render at their set size on a desktop.
+  var WIDTH = 680, HEIGHT = 260;
   var SERIES = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
 
   function svgEl(tag, attrs) {
@@ -83,7 +87,7 @@
     var series = o.series || [];
     var keys = series.map(function (s) { return s.key; });
 
-    var W = 760, H = o.height || 340;
+    var W = WIDTH, H = o.height || HEIGHT;
     var m = { t: 16, r: 16, b: 34, l: 58 };
     var iw = W - m.l - m.r, ih = H - m.t - m.b;
 
@@ -190,8 +194,8 @@
     var data = rows.slice(0, o.limit || 15);
     if (!data.length) { host.innerHTML = '<p class="muted">No data to chart.</p>'; return; }
 
-    var rowH = 26, gap = 6;
-    var W = 760, m = { t: 6, r: 64, b: 6, l: o.labelWidth || 250 };
+    var rowH = 20, gap = 6;
+    var W = WIDTH, m = { t: 6, r: 64, b: 6, l: o.labelWidth || 250 };
     var H = m.t + m.b + data.length * (rowH + gap);
     var iw = W - m.l - m.r;
 
@@ -247,8 +251,8 @@
     var data = rows.slice(0, o.limit || 15);
     if (!data.length) { host.innerHTML = '<p class="muted">No data to chart.</p>'; return; }
 
-    var rowH = 28;
-    var W = 760, m = { t: 8, r: 80, b: 8, l: o.labelWidth || 250 };
+    var rowH = 24;
+    var W = WIDTH, m = { t: 8, r: 80, b: 8, l: o.labelWidth || 250 };
     var H = m.t + m.b + data.length * rowH;
     var iw = W - m.l - m.r;
 
@@ -310,7 +314,7 @@
     var data = rows.filter(function (r) { return r.share > 0; });
     if (!data.length) { host.innerHTML = '<p class="muted">No data to chart.</p>'; return; }
 
-    var W = 760, H = 78, m = { l: 0, r: 0, t: 8 };
+    var W = WIDTH, H = 78, m = { l: 0, r: 0, t: 8 };
     var barH = 34, iw = W;
     var svg = svgEl('svg', {
       viewBox: '0 0 ' + W + ' ' + H, role: 'img',

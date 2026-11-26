@@ -6,17 +6,18 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Compare · The Pay Gap</title>
-<meta name="description" content="Rank every City of New York title or agency by pay, real-terms change, overtime, compression, gender gap, tenure or churn.">
+<meta name="description" content="Put up to six City of New York titles or agencies side by side: pay, pay range, real-terms change since 2014, overtime, experience, tenure and turnover.">
 <link rel="canonical" href="https://paygap.publicworks.nyc/compare.html">
 <meta property="og:title" content="Compare · The Pay Gap">
-<meta property="og:description" content="Rank every City of New York title or agency by pay, real-terms change, overtime, compression, gender gap, tenure or churn.">
+<meta property="og:description" content="Put up to six City of New York titles or agencies side by side: pay, pay range, real-terms change since 2014, overtime, experience, tenure and turnover.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=20261125m">
+<link rel="stylesheet" href="css/next.css?v=20261125m">
 <script>try{var t=localStorage.getItem('paygap-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="js/site.js" defer></script>
-<script src="js/charts.js" defer></script>
-<script src="js/table.js" defer></script>
-<script src="js/compare.js" defer></script>
+<script src="js/site.js?v=20261125m" defer></script>
+<script src="js/measures.js?v=20261125m" defer></script>
+<script src="js/search.js?v=20261125m" defer></script>
+<script src="js/compare.js?v=20261125m" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,54 +33,28 @@
 </noscript>
   <section class="wrap console">
     <h1 class="console-h1">Compare</h1>
-    <p class="console-sub">
-      Rank every title or agency by one measure. The minimum group size is a
-      control, not a fixed rule: raise it for stabler rankings, lower it to see
-      smaller groups.
-    </p>
+    <p class="console-sub">Up to six titles or agencies, side by side.</p>
 
-    <div class="controls" id="controls">
-      <div class="control">
-        <label for="c-metric">Measure</label>
-        <select id="c-metric"></select>
+    <div class="cmp-tools">
+      <div class="cmp-scope" role="group" aria-label="Compare">
+        <button type="button" data-scope="title">Titles</button>
+        <button type="button" data-scope="agency">Agencies</button>
       </div>
-      <div class="control">
-        <label for="c-scope">Group by</label>
-        <select id="c-scope"></select>
-      </div>
-      <div class="control">
-        <label for="c-minn">Minimum people</label>
-        <select id="c-minn">
-          <option value="30">30 (all reportable)</option>
-          <option value="50">50</option>
-          <option value="100" selected>100</option>
-          <option value="200">200</option>
-          <option value="500">500</option>
-        </select>
-      </div>
-      <div class="control">
-        <label for="c-dir">Order</label>
-        <select id="c-dir">
-          <option value="desc">Highest first</option>
-          <option value="asc">Lowest first</option>
-        </select>
+      <div class="search-shell" id="cmp-search"></div>
+      <div class="cmp-actions">
+        <button type="button" class="text-button" id="cmp-clear">Clear all</button>
+        <button type="button" class="text-button" id="cmp-copy">Copy link</button>
       </div>
     </div>
-
-    <p class="hint" id="c-blurb"></p>
-    <p class="statusline mono" data-status></p>
+    <p class="hint" id="cmp-try"></p>
+    <p class="sr-only" role="status" id="cmp-status"></p>
   </section>
 
   <section class="wrap">
-    <figure>
-      <div id="c-chart" class="chart"></div>
-      <figcaption id="c-cap"></figcaption>
-    </figure>
-
-    <h2 class="section-label">Full ranking</h2>
-    <div id="c-table"></div>
-
-    <div class="note-box" id="c-note"></div>
+    <div class="cmp-wrap" id="cmp-wrap"></div>
+    <p class="cite-more">Pay is base salary before deductions. Groups of fewer
+      than 30 people are not reported. Every source and limit is on
+      <a href="data.html">Data</a>.</p>
   </section>
 </main>
 

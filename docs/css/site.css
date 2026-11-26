@@ -509,21 +509,24 @@ main { padding-bottom: 5rem; }
   box-shadow: var(--shadow);
 }
 
-figure { margin: 2rem 0; }
+/* Charts are drawn 680 units wide. Capping the figure near that width keeps
+   labels at their drawn size and the page a single column to scan down. */
+figure { margin: 2rem 0; max-width: 42.5rem; }
 
-/* The caption under a chart is usually the actual finding, so it is set at
-   reading size in body ink rather than as a footnote. The qualifying half
-   (what the number cannot tell you) drops to footnote treatment inside
-   .qual, which keeps the result and its caveat visibly different things. */
+/* The caption under a chart is its one-line finding, set at reading size.
+   Caveats live in each page's "Before you cite" list. */
 figcaption {
   font-size: 1rem; line-height: 1.5; color: var(--ink-soft);
-  margin-top: .85rem; max-width: 46rem;
+  margin-top: .85rem;
 }
 figcaption strong { color: var(--ink); font-weight: 700; }
-figcaption .qual {
-  display: block; margin-top: .45rem;
-  font-size: .85rem; color: var(--ink-faint);
+
+.cite-list {
+  margin: 0; padding-left: 1.1rem; max-width: var(--measure);
+  color: var(--ink-soft); line-height: 1.5;
 }
+.cite-list li { margin: .35rem 0; }
+.cite-more { margin-top: .75rem; color: var(--ink-soft); }
 
 .chart { width: 100%; overflow-x: auto; }
 .chart svg { display: block; width: 100%; height: auto; }
@@ -776,3 +779,34 @@ main.is-loading > section:not(:first-of-type) { display: none; }
   body { background: #fff; color: #000; }
   .card, .table-wrap { box-shadow: none; }
 }
+
+/* ---- Campaign look ------------------------------------------------ */
+/* Blue and sun yellow, heavy upright figures. Italic capitals only in
+   the wordmark. The :root
+   prefix lets these win over the base rules above and in next.css. */
+
+:root {
+  --blue: #1d3a8f; --sun: #ffd43b; --orange: #e0611a;
+  --accent: var(--blue); --accent-soft: #e6ecfa; --series-1: #2346d8; --series-2: var(--orange);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --blue: #9db6ff; --accent-soft: rgba(157,182,255,.14); --series-1: #7fa2ff; }
+}
+:root[data-theme="dark"] { --blue: #9db6ff; --accent-soft: rgba(157,182,255,.14); --series-1: #7fa2ff; }
+
+:root .wordmark {
+  font-weight: 900; font-style: italic; text-transform: uppercase;
+  letter-spacing: -.01em; color: var(--blue);
+}
+:root .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--blue); }
+:root h1, :root .console-h1 { font-weight: 800; color: var(--blue); }
+:root .nx-q {
+  font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--blue);
+}
+:root .section-label { color: var(--blue); }
+
+/* Heavy blue rules on the home page only. Other pages keep hairlines. */
+:root .home .section-label { border-bottom: 3px solid var(--blue); }
+
+/* Square-cornered pills */
+:root .pill { border-radius: 2px; }

@@ -1,6 +1,8 @@
 /* Scoped entity search, shared by the landing page and the lookup view.
    ------------------------------------------------------------------
-   PGSearch.mount(host, { onPick, scope, autofocus })
+   PGSearch.mount(host, { onPick, scope, fixed, autofocus })
+
+   `fixed` drops the Title / Agency toggle, for pages that search one kind.
 
    Searches titles or agencies against their slim index files. Both indexes
    are small enough (71 KB and 12 KB) to hold in memory, so the scope toggle
@@ -34,10 +36,11 @@
 
     host.classList.add('search-shell');
     host.innerHTML =
+      (o.fixed ? '' :
       '<div class="scope-tabs" role="tablist" aria-label="Search scope">' +
         '<button type="button" role="tab" data-scope="title">Title</button>' +
         '<button type="button" role="tab" data-scope="agency">Agency</button>' +
-      '</div>' +
+      '</div>') +
       '<div class="search-row">' +
         '<input type="search" autocomplete="off" spellcheck="false" role="combobox" ' +
                'aria-expanded="false" aria-autocomplete="list" aria-label="Search">' +
@@ -110,7 +113,7 @@
     function pick(r) {
       render([]);
       if (o.onPick) o.onPick(r);
-      else location.href = 'lookup.html?' + r.scope + '=' + encodeURIComponent(r.slug);
+      else location.href = PG.page(r.scope, r.slug);
     }
 
     function run() {
@@ -165,6 +168,7 @@
     return {
       focus: function () { input.focus(); },
       setValue: function (v) { input.value = v; },
+      clear: function () { input.value = ''; render([]); },
       scope: function () { return scope; }
     };
   }

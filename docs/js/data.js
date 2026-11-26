@@ -11,25 +11,19 @@
     ['overtime_by_title.csv', 'Overtime by title', 'Overtime as a share of total pay, median hours, and the share of people working any.'],
     ['overtime_by_agency.csv', 'Overtime by agency', 'The same, grouped by agency.'],
     ['salary_compression_by_title.csv', 'Salary compression', 'New hires against staff past ten years, by title and year.'],
-    ['gender_gap_by_title.csv', 'Gender gap by title', 'Estimated pay by sex proxy, with the gap in percent and dollars.'],
-    ['gender_gap_by_agency.csv', 'Gender gap by agency', 'The same, grouped by agency.'],
-    ['gender_gap_decomposition.csv', 'Gender gap decomposition', 'The gap split into within-title and between-title components, by year.'],
-    ['name_origin_gap_by_title.csv', 'Uncommon first names gap by title', 'Pay by whether a first name has fewer than 25 US birth registrations. Read the caveats first.'],
-    ['name_origin_gap_by_agency.csv', 'Uncommon first names gap by agency', 'The same, grouped by agency.'],
     ['hourly_and_daily_by_title.csv', 'Hourly and day-rate workers', 'Rates, hours and gross pay for per-hour and per-day titles.'],
     ['hourly_summary.csv', 'Hourly summary by year', 'Roster size, placeholder counts, rates and the continuously employed subset.'],
     ['headcount_by_agency.csv', 'Headcount by agency', 'Active employees by pay basis, by agency and year.'],
     ['separations_by_agency.csv', 'Separations by agency', 'Records marked ceased, as a churn proxy. Not a resignation rate.'],
     ['tenure_by_title.csv', 'Tenure by title', 'Median tenure and the share past 20 and 25 years, for the retirement read.'],
     ['prices_cpi_rent.csv', 'Prices and deflators', 'NY-area CPI, rent index, Zillow rent and the deflator used, by fiscal year.'],
-    ['name_sex_weights.csv', 'Name to sex weights', 'The full SSA lookup behind the gender proxy: every name, counts and weights.'],
     ['data_dictionary.csv', 'Data dictionary', 'What every shared column means.']
   ].map(function (r) {
     return { file: r[0], name: r[1], desc: r[2] };
   });
 
   // A plain table, no search box. The same three columns carry the two files
-  // Schools Finder publishes and the nineteen here, which is the whole point of
+  // Schools Finder publishes and the thirteen here, which is the whole point of
   // using a table for this across the suite.
   PGTable.render('#file-table', {
     rows: FILES,
@@ -53,8 +47,7 @@
       { name: 'NYC Citywide Payroll Data (Fiscal Year)', url: 'https://data.cityofnewyork.us/d/k397-673e', publisher: 'NYC Open Data', use: 'Pay, titles, agencies and employment records' },
       { name: 'Consumer Price Index, New York area', url: 'https://www.bls.gov/cpi/', publisher: 'Bureau of Labor Statistics', use: 'Inflation-adjusted pay (CUURS12ASA0)' },
       { name: 'Rent index, New York area', url: 'https://www.bls.gov/cpi/', publisher: 'Bureau of Labor Statistics', use: 'Rent growth (CUURS12ASEHA)' },
-      { name: 'Zillow Observed Rent Index, New York metro', url: 'https://www.zillow.com/research/data/', publisher: 'Zillow', use: 'Rent in dollars' },
-      { name: 'Popular Baby Names', url: 'https://www.ssa.gov/oact/babynames/limits.html', publisher: 'Social Security Administration', use: 'First-name comparisons' }
+      { name: 'Zillow Observed Rent Index, New York metro', url: 'https://www.zillow.com/research/data/', publisher: 'Zillow', use: 'Rent in dollars' }
     ],
     search: false,
     sortKey: null,

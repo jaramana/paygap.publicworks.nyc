@@ -11,13 +11,16 @@
 <meta property="og:title" content="The Pay Gap">
 <meta property="og:description" content="A lookup tool for the New York City payroll. Search any civil service title or agency for pay, overtime, tenure and how it has tracked inflation and rent since 2014.">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=20261125m">
+<link rel="stylesheet" href="css/next.css?v=20261125m">
 <script>try{var t=localStorage.getItem('paygap-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<script src="js/site.js" defer></script>
-<script src="js/search.js" defer></script>
-<script src="js/home.js" defer></script>
+<script src="js/site.js?v=20261125m" defer></script>
+<script src="js/search.js?v=20261125m" defer></script>
+<script src="js/measures.js?v=20261125m" defer></script>
+<script src="js/home.js?v=20261125m" defer></script>
+<script src="_preview/home-switch.js?v=20261125m" defer></script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <header data-chrome="masthead"></header>
 
@@ -30,31 +33,13 @@
     </p>
 
     <div class="search-shell" id="home-search"></div>
-
-    <!-- The suite's announcement banner. The wording is shared across every
-         publicworks.nyc project and only the agency changes. -->
-    <div class="note-box">
-      <p>
-        <strong>This is not an official product.</strong> It is an independent
-        initiative, not affiliated with, endorsed by, or produced by the
-        <a href="https://www.nyc.gov/site/opa/index.page">Office of Payroll
-        Administration</a> or the City of New York. Please refer to them for
-        authoritative information.
-      </p>
-    </div>
   </section>
 
-  <section class="wrap">
-    <h2 class="section-label">A few things the data shows</h2>
-    <p class="hint">
-      Open an example to see the calculation, or search for a title or agency.
-    </p>
-    <ul class="query-grid" id="examples"></ul>
-  </section>
-
-  <section class="wrap">
-    <h2 class="section-label">Ways to rank every title and agency</h2>
-    <ul class="query-grid" id="metric-links"></ul>
+  <section class="wrap bigs-wrap">
+    <h2 class="section-label">What the payroll shows</h2>
+    <p class="hint" id="bigs-sub"></p>
+    <ul class="bigs bigs--three" id="bigs3"></ul>
+    <ul class="bigs bigs--stack" id="bigs" hidden></ul>
   </section>
 </main>
 

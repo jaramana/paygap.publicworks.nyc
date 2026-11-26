@@ -171,7 +171,8 @@
   // JSON anyway, so nothing is lost by building the chrome the same way.
 
   var PAGES = [
-    { href: 'lookup.html',   nav: 'Look up' },
+    { href: 'titles.html',   nav: 'Titles' },
+    { href: 'agencies.html', nav: 'Agencies' },
     { href: 'compare.html',  nav: 'Compare' },
     { href: 'citywide.html', nav: 'Citywide' },
     { href: 'data.html',     nav: 'Data' },
@@ -238,8 +239,8 @@
       foot.innerHTML =
         '<div class="wrap"><div class="footer-grid">' +
           '<div><h2 class="footer-head">Views</h2><ul>' +
-            '<li><a href="lookup.html">Look up a title</a></li>' +
-            '<li><a href="lookup.html?scope=agency">Look up an agency</a></li>' +
+            '<li><a href="titles.html">Titles</a></li>' +
+            '<li><a href="agencies.html">Agencies</a></li>' +
             '<li><a href="compare.html">Compare</a></li>' +
             '<li><a href="citywide.html">Citywide</a></li>' +
           '</ul></div>' +
@@ -253,7 +254,6 @@
             '<li><a href="https://data.cityofnewyork.us/d/k397-673e">NYC Citywide Payroll</a></li>' +
             '<li><a href="https://www.bls.gov/regions/new-york-new-jersey/">BLS New York region</a></li>' +
             '<li><a href="https://www.zillow.com/research/data/">Zillow rent index</a></li>' +
-            '<li><a href="https://www.ssa.gov/oact/babynames/">SSA baby names</a></li>' +
           '</ul></div>' +
           // Code, not pages. About lives in Reference and was listed twice.
           '<div><h2 class="footer-head">Project</h2><ul>' +
@@ -315,8 +315,46 @@
 
   document.addEventListener('DOMContentLoaded', stampStatus);
 
+  // The page for one title or agency, or the list of them without a slug.
+  function page(scope, slug) {
+    var p = scope === 'agency' ? 'agencies.html' : 'titles.html';
+    return slug ? p + '?' + scope + '=' + encodeURIComponent(slug) : p;
+  }
+
+  // ---- Comparison basket --------------------------------------------
+
+  // The titles or agencies picked for Compare, one list per scope, kept in
+  // local storage so picks survive moving between pages. Anything showing
+  // the basket listens for `pg-basket`. A change in another tab arrives as
+  // a `storage` event and is passed on the same way.
+  var BASKET_MAX = 6;
+  var basketKey = function (scope) { return 'paygap-compare-' + (scope === 'agency' ? 'agency' : 'title'); };
+
+  var basket = {
+    max: BASKET_MAX,
+    get: function (scope) {
+      try {
+        var v = JSON.parse(localStorage.getItem(basketKey(scope)) || '[]');
+        return Array.isArray(v) ? v.slice(0, BASKET_MAX) : [];
+      } catch (e) { return []; }
+    },
+    set: function (scope, list) {
+      try { localStorage.setItem(basketKey(scope), JSON.stringify(list.slice(0, BASKET_MAX))); } catch (e) {}
+      document.dispatchEvent(new CustomEvent('pg-basket', { detail: { scope: scope } }));
+    },
+    href: function (scope) {
+      return 'compare.html?' + (scope === 'agency' ? 'agencies' : 'titles') + '=' + basket.get(scope).join(',');
+    }
+  };
+
+  window.addEventListener('storage', function (ev) {
+    if (ev.key && ev.key.indexOf('paygap-compare-') === 0) {
+      document.dispatchEvent(new CustomEvent('pg-basket', { detail: { scope: ev.key.slice(15) } }));
+    }
+  });
+
   window.PG = {
     fmt: fmt, load: load, fail: fail, formatter: formatter,
-    param: param, setParam: setParam, el: el
+    param: param, setParam: setParam, el: el, page: page, basket: basket
   };
 })();

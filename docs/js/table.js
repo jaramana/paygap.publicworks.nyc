@@ -177,7 +177,7 @@
 
       var shown = Math.min(limit, data.length);
       count.textContent = shown === data.length
-        ? data.length.toLocaleString('en-US') + ' rows'
+        ? data.length.toLocaleString('en-US') + (data.length === 1 ? ' row' : ' rows')
         : shown.toLocaleString('en-US') + ' of ' + data.length.toLocaleString('en-US');
 
       if (more) {
