@@ -2,8 +2,10 @@
 
 [The Pay Gap](https://paygap.publicworks.nyc) is an independent
 [publicworks.nyc](https://publicworks.nyc) site for
-exploring what New York City pays its employees. It covers fiscal years 2014–2025,
-with views by agency and job title.
+exploring what New York City pays its employees. It covers fiscal years 2014–2025.
+Titles and Agencies list every civil service title and agency, sortable by each
+measure, and open to one page each. Compare puts up to six side by side. Citywide
+tracks pay against New York prices and rent.
 
 ## Data sources
 
@@ -51,6 +53,11 @@ The rewrite also moved from New York State to national SSA name records and adde
 medians alongside means. These are method changes, not corrections to the six
 errors above.
 
+The site no longer shows the gender gap or the uncommon first names analysis.
+Items 1 and 3 describe figures it published before November 2026. The R pipeline
+still computes both, and their files remain in `docs/data/` and `docs/downloads/`
+until the pipeline is changed.
+
 ## Updates
 
 The R pipeline builds the site data and public CSV files. The site has no
@@ -65,6 +72,13 @@ minutes. Later runs download only the most recent fiscal year. `R/00_config.R`
 holds each threshold, the inflation base year and the suppression floor; change a
 value there and run the pipeline again. The five scripts in `R/` run in order from
 `run.R`.
+
+The pages read JSON from `docs/data/`. One file per title or agency sits in
+`docs/data/titles/` and `docs/data/agencies/`. The ranking files in
+`docs/data/rank/` hold one measure for every title or agency. They feed the sorted
+lists, Compare, and the histogram on each measure row. Compare keeps its picks in
+the browser's local storage, so they follow the reader between pages. Nothing is
+sent anywhere.
 
 To preview the site, which is all of `docs/` with no build step:
 
